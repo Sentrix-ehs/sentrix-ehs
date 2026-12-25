@@ -1,4 +1,4 @@
-name: Publish SentinelSafe.apk
+name: Publish SentrixEHS.apk
 
 on:
   push:
@@ -16,12 +16,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: publish-sentinel-safe-apk-${{ github.ref }}
+  group: publish-sentrix-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build-and-publish-apk:
-    name: Build & Publish Clean Signed Release SentinelSafe.apk
+    name: Build & Publish Clean Signed Release SentrixEHS.apk
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -91,7 +91,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          rm -f my-upload-key.jks tmp-source.keystore dist/SentinelSafe.apk dist/SentinelSafe.apk.sha256
+          rm -f my-upload-key.jks tmp-source.keystore dist/SentrixEHS.apk dist/SentrixEHS.apk.sha256
 
           if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$SECRET_STORE_PASSWORD" ] && [ -n "$SECRET_KEY_PASSWORD" ]; then
             echo "Tier 1: Using permanent custom Release upload keystore from GitHub Secrets..."
@@ -140,7 +140,7 @@ jobs:
               -validity 10000 \
               -storepass "$AUTO_PASS" \
               -keypass "$AUTO_PASS" \
-              -dname "CN=Sentinel Safe, OU=EHS Operations, O=Sentinel Safe, C=IN"
+              -dname "CN=SENTRIX EHS, OU=EHS Operations, O=SENTRIX, C=IN"
 
             export STORE_PASSWORD="$AUTO_PASS"
             export KEY_PASSWORD="$AUTO_PASS"
@@ -154,33 +154,33 @@ jobs:
           RELEASE_APK="app/build/outputs/apk/release/app-release.apk"
           bash scripts/sign_and_verify_release.sh \
             "$RELEASE_APK" \
-            "dist/SentinelSafe.apk" \
+            "dist/SentrixEHS.apk" \
             "${PWD}/my-upload-key.jks" \
             "upload"
 
           ls -lh dist/
 
-      - name: Upload SentinelSafe.apk build artifact (backup)
+      - name: Upload SentrixEHS.apk build artifact (backup)
         uses: actions/upload-artifact@v4
         with:
-          name: SentinelSafe-APK
+          name: SENTRIX-APK
           path: |
-            dist/SentinelSafe.apk
-            dist/SentinelSafe.apk.sha256
+            dist/SentrixEHS.apk
+            dist/SentrixEHS.apk.sha256
           if-no-files-found: error
 
       - name: Prepare GitHub Release notes
         env:
           CUSTOM_NOTES: ${{ github.event.inputs.release_notes }}
         run: |
-          SHA256=$(awk '{print $1}' dist/SentinelSafe.apk.sha256)
-          APK_SIZE=$(du -h dist/SentinelSafe.apk | awk '{print $1}')
+          SHA256=$(awk '{print $1}' dist/SentrixEHS.apk.sha256)
+          APK_SIZE=$(du -h dist/SentrixEHS.apk | awk '{print $1}')
           {
-            echo "## Sentinel Safe — Clean Signed Release APK"
+            echo "## SENTRIX — Clean Signed Release APK"
             echo ""
-            echo "Tap **SentinelSafe.apk** below to download and install on Android."
+            echo "Tap **SentrixEHS.apk** below to download and install on Android."
             echo ""
-            echo "- **File:** \`SentinelSafe.apk\` (${APK_SIZE})"
+            echo "- **File:** \`SentrixEHS.apk\` (${APK_SIZE})"
             echo "- **Version:** \`v${{ steps.app_meta.outputs.version_name }}\` (Build \`${{ steps.app_meta.outputs.version_code }}\`)"
             echo "- **Build Verification:** ${{ steps.build_apk.outputs.signing_mode }} (stale signatures stripped, 16KB aligned, \`apksigner\` v1+v2+v3 verified, \`debuggable=false\`)"
             echo "- **Signing SHA-1:** \`${{ steps.build_apk.outputs.signing_sha1 }}\`"
@@ -190,12 +190,12 @@ jobs:
             echo ""
             echo "### Permanent Direct Download Link"
             echo "\`\`\`text"
-            echo "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/SentinelSafe.apk"
+            echo "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/SentrixEHS.apk"
             echo "\`\`\`"
             echo ""
             echo "### Android Install Notes"
             echo "- If **Google Play Protect** asks *\"App scan recommended\"* on your first install, tap **Scan app** (wait ~5–10 seconds, then tap **Install** — do **not** tap *Don't install app*)."
-            echo "- **Checking Signature Alignment:** Open **Sentinel Safe → Site Profile & Security → Verify Build & Signing Certificate** to compare your installed SHA-1 with the **Signing SHA-1** above. If they differ, first uninstall completely (**Settings → Apps → Sentinel Safe → ⋮ → Uninstall for all users** + check Dual Apps / Work Profile) before installing."
+            echo "- **Checking Signature Alignment:** Open **SENTRIX → Site Profile & Security → Verify Build & Signing Certificate** to compare your installed SHA-1 with the **Signing SHA-1** above. If they differ, first uninstall completely (**Settings → Apps → SENTRIX → ⋮ → Uninstall for all users** + check Dual Apps / Work Profile) before installing."
             if [ "${{ steps.build_apk.outputs.signing_tier }}" = "tier3" ]; then
               echo ""
               echo "> **Owner Tip (20-Second One-Time Fix for Google Sign-In & Residual-Signature Phones):** Copy \`debug.keystore.base64\` from AI Studio once into GitHub Secret \`DEBUG_KEYSTORE_BASE64\` at \`https://github.com/${GITHUB_REPOSITORY}/settings/secrets/actions\` (zero PowerShell, zero Firebase Console edits)."
@@ -207,19 +207,19 @@ jobs:
             fi
           } > dist/RELEASE_NOTES.md
 
-      - name: Publish SentinelSafe.apk to GitHub Releases
+      - name: Publish SentrixEHS.apk to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.app_meta.outputs.version_name }}-apk
-          name: Sentinel Safe v${{ steps.app_meta.outputs.version_name }} (Signed Release APK)
+          name: SENTRIX v${{ steps.app_meta.outputs.version_name }} (Signed Release APK)
           body_path: dist/RELEASE_NOTES.md
           make_latest: "true"
           overwrite_files: true
           fail_on_unmatched_files: true
           token: ${{ secrets.GITHUB_TOKEN }}
           files: |
-            dist/SentinelSafe.apk
-            dist/SentinelSafe.apk.sha256
+            dist/SentrixEHS.apk
+            dist/SentrixEHS.apk.sha256
 
       - name: Clean up temporary sensitive files
         if: always()

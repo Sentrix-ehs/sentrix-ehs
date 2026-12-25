@@ -382,7 +382,7 @@ fun CompanyAdminConsoleScreen(
                                         IconButton(
                                             onClick = {
                                                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                                cm.setPrimaryClip(ClipData.newPlainText("Sentinel Invite", shareCode))
+                                                cm.setPrimaryClip(ClipData.newPlainText("SentrixEHS Invite", shareCode))
                                                 Toast.makeText(context, "Copied companyId:token", Toast.LENGTH_SHORT).show()
                                             }
                                         ) {

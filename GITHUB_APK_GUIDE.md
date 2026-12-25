@@ -1,10 +1,8 @@
-# Sentinel Safe — Zero-Setup Signed Release APK Guide (100% Free)
+# SENTRIX — Zero-Setup Signed Release APK Guide (100% Free)
 
-Repository: **`https://github.com/rhsingh114/sentrix-ehs`** (Private)
+Repository: **`https://github.com/rhsingh114/sentrix-ehs`** (Public)
 
-GitHub Actions automatically builds a **clean, non-debuggable Signed Release APK** (`SentinelSafe.apk`), verifies it with **`apksigner`**, **`zipalign -P 16`**, and **`aapt2`**, and publishes it to your repository's GitHub Releases.
-
-> **Important (Private Repo):** While `rhsingh114/sentrix-ehs` is **private**, the release download URL requires being signed into a GitHub account with access to this repository.
+GitHub Actions automatically builds a **clean, non-debuggable Signed Release APK** (`SentrixEHS.apk`), verifies it with **`apksigner`**, **`zipalign -P 16`**, and **`aapt2`**, and publishes it to your repository's GitHub Releases.
 
 ---
 
@@ -25,11 +23,11 @@ Open **`https://github.com/rhsingh114/sentrix-ehs/settings/secrets/actions`**:
 ## Triggering & Downloading the Release APK
 
 1. Open **`https://github.com/rhsingh114/sentrix-ehs/actions/workflows/publish-apk.yml`** and click **Run workflow** (or push to `main`).
-2. Wait for the green checkmark (typically 2–4 minutes).
-3. Download (signed into GitHub):
+2. Wait for the green checkmark (typically 3–5 minutes).
+3. Direct download link:
 
 ```text
-https://github.com/rhsingh114/sentrix-ehs/releases/latest/download/SentinelSafe.apk
+https://github.com/rhsingh114/sentrix-ehs/releases/latest/download/SentrixEHS.apk
 ```
 
 ---
@@ -37,5 +35,5 @@ https://github.com/rhsingh114/sentrix-ehs/releases/latest/download/SentinelSafe.
 ## Installing on Android Phones (Important Play Protect Note)
 
 - **First-Time Sideload Prompt:** On Android 13–16, **any** APK downloaded outside Google Play Store shows Google Play Protect's one-time **"App scan recommended"** dialog. Tap **Scan app** (wait ~5–10 seconds, then tap **Install** — do **not** tap *"Don't install app"*).
-- **If an older test build was installed before:** Go to **Settings → Apps → SENTRIX → ⋮ (top right) → Uninstall for all users** (also check Work Profile / Dual Apps), then tap `SentinelSafe.apk` again.
+- **If an older test build was installed before:** Go to **Settings → Apps → SENTRIX → ⋮ (top right) → Uninstall for all users** (also check Work Profile / Dual Apps), then tap `SentrixEHS.apk` again.
 - **Google Play Store:** Only publishing an `.aab` on Google Play Console (Google's one-time $25 fee) removes sideload prompts completely on brand-new phones. Because Tier 1 uses a permanent 2048-bit RSA upload keystore (`upload` alias), your signing identity is ready for future Play App Signing enrollment.

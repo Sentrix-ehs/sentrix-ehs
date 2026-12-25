@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">SENTRIX</string>
+    <string name="app_name">SentrixEHS</string>
     <string name="widget_description">1-tap field shortcuts for Observations, Good Practices, Permits, and HIRA/JSA/WMS PDFs.</string>
     <string name="widget_title">SENTRIX Quick Launch</string>
     <string name="widget_subtitle">1-Tap Field Logging &amp; Reference PDFs</string>

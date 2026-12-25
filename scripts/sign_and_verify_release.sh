@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sentinel Safe — Automated Clean Release APK Strip, 16KB Align, Universal Sign & 4-Point Verify Engine
+# SentrixEHS — Automated Clean Release APK Strip, 16KB Align, Universal Sign & 4-Point Verify Engine
 # Usage:
 #   bash scripts/sign_and_verify_release.sh <input_apk> <output_apk> <keystore_path> <key_alias>
 # Required environment variables:
@@ -148,8 +148,8 @@ else
 fi
 
 echo "[5/5] Computing SHA-1, SHA-256 certificate digests & APK checksum..."
-RAW_SHA1=$(printf '%s\n' "$SIGN_OUT" | awk -F': ' '/Signer #1 certificate SHA-1 digest:/ {print $2; exit}')
-RAW_SHA256=$(printf '%s\n' "$SIGN_OUT" | awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {print $2; exit}')
+RAW_SHA1=$(printf '%s\n' "$SIGN_OUT" | awk -F': ' '/certificate SHA-1 digest:/ {print $NF; exit}')
+RAW_SHA256=$(printf '%s\n' "$SIGN_OUT" | awk -F': ' '/certificate SHA-256 digest:/ {print $NF; exit}')
 
 SIGNING_SHA1=$(printf '%s' "$RAW_SHA1" | sed 's/../&:/g; s/:$//' | tr '[:lower:]' '[:upper:]')
 SIGNING_SHA256=$(printf '%s' "$RAW_SHA256" | sed 's/../&:/g; s/:$//' | tr '[:lower:]' '[:upper:]')

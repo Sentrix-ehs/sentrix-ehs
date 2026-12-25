@@ -65,7 +65,7 @@ data class InstalledApkSignatureInfo(
 object ApkSignatureInspector {
 
     const val DEFAULT_GITHUB_RELEASE_APK_URL =
-        "https://github.com/rhsingh114/sentrix-ehs/releases/latest/download/SentinelSafe.apk"
+        "https://github.com/rhsingh114/sentrix-ehs/releases/latest/download/SentrixEHS.apk"
 
     fun inspect(context: Context): InstalledApkSignatureInfo {
         val pkgName = context.packageName
