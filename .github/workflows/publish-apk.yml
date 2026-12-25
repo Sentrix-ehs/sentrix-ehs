@@ -63,6 +63,10 @@ jobs:
             printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | tr -d '\r\n ' | base64 -d > app/google-services.json
             echo "RESTORED_GOOGLE_SERVICES=true" >> "$GITHUB_ENV"
           fi
+          if [ ! -f app/google-services.json ]; then
+            echo "::error::Missing app/google-services.json. Add GitHub Actions secret GOOGLE_SERVICES_JSON_BASE64 (base64 of app/google-services.json) at https://github.com/${GITHUB_REPOSITORY}/settings/secrets/actions so Firebase initializes and default_web_client_id is generated."
+            exit 1
+          fi
 
       - name: Make Gradle wrapper and signing script executable
         run: chmod +x ./gradlew scripts/sign_and_verify_release.sh
