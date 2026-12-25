@@ -9,7 +9,7 @@ const {
 const PROJECT_ID = "demo-no-project";
 const DATABASE_ID = "ai-studio-android-sentinel-76a4ef80-0fa8-4433-97e0-ec3ebb7ac5d9";
 const SUPER_ADMIN_UID = "super_admin_uid";
-const SUPER_ADMIN_EMAIL = "rhsingh411@gmail.com";
+const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL || "super.admin@example.com";
 const OFFICER_UID = "officer_uid";
 const OTHER_OFFICER_UID = "officer_two_uid";
 const OUTSIDER_UID = "outsider_uid";
@@ -715,7 +715,7 @@ describe("Sentinel Safe Firestore Security Rules", () => {
 
   test("appReleases/current: Super-Admin-only broadcast writes, HTTPS URL validation, signed-in reads", async () => {
     const adminCtx = testEnv.authenticatedContext("platform_admin_uid", {
-      email: "rhsingh411@gmail.com",
+      email: SUPER_ADMIN_EMAIL,
       email_verified: true,
     });
     const officerCtx = testEnv.authenticatedContext(OFFICER_UID, {
@@ -736,7 +736,7 @@ describe("Sentinel Safe Firestore Security Rules", () => {
       releaseNotes: "Fixed Excel/PDF sharing, added photo preview sharing, and parallel updates.",
       updateUrl: "https://play.google.com/store/apps/details?id=com.aistudio.sentinelsafe.qvrmzk",
       forceUpdate: false,
-      publishedByEmail: "rhsingh411@gmail.com",
+      publishedByEmail: SUPER_ADMIN_EMAIL,
       updatedAt: recentTimestamp(1000),
     };
 
@@ -2408,7 +2408,7 @@ describe("Sentinel Safe Firestore Security Rules", () => {
     // Super Admin CAN save valid HTTPS pcPortalUrl and clear it to empty string
     await assertSucceeds(
       superDb.collection("workspaces").doc(WS_ID).update({
-        pcPortalUrl: "https://rhsingh411.github.io/sentinel-safe/",
+        pcPortalUrl: "https://sentrix-ehs.github.io/sentrix-ehs/",
         updatedAt: recentTimestamp(200),
       })
     );

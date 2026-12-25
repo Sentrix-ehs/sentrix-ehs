@@ -7,7 +7,9 @@ import com.google.firebase.firestore.DocumentId
 import com.google.firebase.firestore.Exclude
 import com.google.firebase.firestore.IgnoreExtraProperties
 import com.google.firebase.firestore.ServerTimestamp
+import java.security.MessageDigest
 import java.security.SecureRandom
+import java.util.Locale
 
 enum class WorkspaceRole(val storageValue: String, val displayLabel: String) {
     SUPERUSER("SUPERUSER", "Superuser"),
@@ -212,10 +214,15 @@ data class ManagerAccessRequest(
 }
 
 object WorkspaceAccessPolicy {
-    const val SUPER_ADMIN_EMAIL = "rhsingh411@gmail.com"
+    private const val SUPER_ADMIN_EMAIL_SHA256 =
+        "9a97d488e2d53b1516967c51c7e4fe96e079daf498f161f2eaf80eb107ad3961"
 
-    fun isSuperAdmin(email: String?): Boolean =
-        email?.trim()?.equals(SUPER_ADMIN_EMAIL, ignoreCase = true) == true
+    fun isSuperAdmin(email: String?): Boolean {
+        val normalized = email?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.isNotEmpty() } ?: return false
+        val digest = MessageDigest.getInstance("SHA-256").digest(normalized.toByteArray(Charsets.UTF_8))
+        val hex = digest.joinToString("") { "%02x".format(it) }
+        return hex == SUPER_ADMIN_EMAIL_SHA256
+    }
 }
 
 @Keep

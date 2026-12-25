@@ -5250,7 +5250,7 @@ data class ManagerAccessRequest(
 }
 
 object WorkspaceAccessPolicy {
-    const val SUPER_ADMIN_EMAIL = "rhsingh411@gmail.com"
+    const val SUPER_ADMIN_EMAIL = "<super-admin-email>"
 
     fun isSuperAdmin(email: String?): Boolean =
         email?.trim()?.equals(SUPER_ADMIN_EMAIL, ignoreCase = true) == true
@@ -7913,7 +7913,7 @@ service cloud.firestore {
     function isPlatformSuperAdmin() {
       return isSignedIn() &&
              request.auth.token.email is string &&
-             request.auth.token.email.lower() == 'rhsingh411@gmail.com';
+             request.auth.token.email.lower() == '<super-admin-email>';
     }
 
     function hasApprovedManagerAccess(uid) {
@@ -9639,9 +9639,9 @@ This final plan delivers a universal Sentinel Safe front screen, strict invite-c
 
 - **Confirmed Decision 1 — Universal Front Login Screen:** **Universal Sentinel Safe branding with a generic green-helmet safety officer illustration** before sign-in. No company or site name (`ICLEAN • TATA MICRON SEMICONDUCTOR`) leaks from local cache onto the login screen, and onboarding copy stays brand-neutral. Each site's company name and uploaded logo appear only *after* signing into an approved workspace.
 - **Confirmed Decision 2 — Controlled Workspace Creation & Manager Access:**
-  - **Only your Super-Admin email (`rhsingh411@gmail.com`) sees "Create Manager Workspace" directly.**
+  - **Only your Super-Admin email (`<super-admin-email>`) sees "Create Manager Workspace" directly.**
   - **Everyone else who signs in sees ONLY "Join a Site Team" (Site Invite Code).** To become a Manager on an *existing* site, they join with your invite code and you assign them the **Manager** role inside **Team & Access**.
-  - **For someone needing a brand-new site workspace:** A discreet **"Setting up a new site? Request Manager Access"** link at the bottom of the Join screen lets them submit a request (Company Name, Site Name, Site Location, Reason). Requests appear in a **Super-Admin Approval Queue visible ONLY to `rhsingh411@gmail.com`**. Enforced server-side in Firestore security rules—nobody else can create a workspace until you tap **Approve**.
+  - **For someone needing a brand-new site workspace:** A discreet **"Setting up a new site? Request Manager Access"** link at the bottom of the Join screen lets them submit a request (Company Name, Site Name, Site Location, Reason). Requests appear in a **Super-Admin Approval Queue visible ONLY to `<super-admin-email>`**. Enforced server-side in Firestore security rules—nobody else can create a workspace until you tap **Approve**.
 - **Confirmed Decision 3 — Site-Wide Visibility & Edit Ownership:** **Every approved site member can view all site uploads across all 10 EHS modules, while only the original uploader (or a Site Manager/Owner) can edit or delete a record.** Tapping any teammate's notification or Unified Dashboard item opens the full record cleanly with zero permission errors.
 - **Confirmed Decision 4 — Mandatory Profile Photo Gate:** **Mandatory selfie or photo upload before entering the app.** Approved users cannot access the Dashboard or any module until they capture a selfie (Camera) or pick a photo (zero-permission Android Photo Picker), after which their avatar appears on the Top Bar, Side Drawer, Team Console, Unified Dashboard feed, and Notifications.
 - **Confirmed Decision 5 — Team Upload & Update Notifications:** **In-App Notification Bell (unread badge, live banner, Notification Center) + Android System Push Alerts** notifying all approved workspace members whenever anyone uploads or updates a record in any module.
@@ -9654,7 +9654,7 @@ This final plan delivers a universal Sentinel Safe front screen, strict invite-c
 
 - **What It Does:** Makes Sentinel Safe safe to share broadly while keeping complete governance over who creates sites and who joins your team:
   1. **Universal Front Screen:** Clean **Sentinel Safe** branding and a newly generated 3D safety officer mascot wearing a plain green safety helmet (no company logo on the helmet, no cached site name leaked on launch).
-  2. **Invite-Code-Only Onboarding + Super-Admin Manager Approval Gate:** New users see only **Join a Site Team** with a 6-character Site Invite Code, plus a discreet secondary **Request Manager Access** option for project heads needing a brand-new site. Your Super-Admin account (`rhsingh411@gmail.com`) reviews, approves, or declines Manager Access requests right inside the app—backed by Firestore security rules so unapproved users cannot create workspaces even at the database level.
+  2. **Invite-Code-Only Onboarding + Super-Admin Manager Approval Gate:** New users see only **Join a Site Team** with a 6-character Site Invite Code, plus a discreet secondary **Request Manager Access** option for project heads needing a brand-new site. Your Super-Admin account (`<super-admin-email>`) reviews, approves, or declines Manager Access requests right inside the app—backed by Firestore security rules so unapproved users cannot create workspaces even at the database level.
   3. **Mandatory Profile Photo Gate:** Every approved member uploads a selfie or gallery photo before entering the site dashboard, putting real faces beside every site log, notification, and roster entry.
   4. **Pre-Rollout Login & Data Upload Reliability Fixes:**
      - Prevents already-approved users from briefly flashing the setup screen when Firestore's local cache fires an empty snapshot before server confirmation.
@@ -9665,7 +9665,7 @@ This final plan delivers a universal Sentinel Safe front screen, strict invite-c
   6. **Live Site Pulse + Unified Updates Dashboard:** Surfaces live metrics from every active module plus a unified *"What's Updated"* stream with uploader avatars and one-tap navigation.
   7. **Transparent Logo & Clean Safety Posters:** Strips the white background behind the EHS three-ring logo to true alpha transparency across adaptive + 5 density launcher icons and headers, removes the repetitive green *"Extracted from PDF"* badge from Safety Library cards and posters (retaining source citations quietly in the footer), and replaces the repeated logo in poster headers & exported A3/A4 PDFs with 20 unique, category-matched safety icon emblems.
 
-- **Target Audience:** Super-Admin / Owner (`rhsingh411@gmail.com`), approved Site Managers, Safety Officers, and First Aiders collaborating across active shifts.
+- **Target Audience:** Super-Admin / Owner (`<super-admin-email>`), approved Site Managers, Safety Officers, and First Aiders collaborating across active shifts.
 - **Key Value:** Zero unauthorized workspaces when sharing the APK, clean universal onboarding, instant awareness of every team upload, reliable logins and data uploads, verified worker avatars, and crisp field-ready visuals.
 
 ---
@@ -9678,10 +9678,10 @@ This final plan delivers a universal Sentinel Safe front screen, strict invite-c
    - Fresh installs and signed-out screens show **Sentinel Safe** with the warm ivory canvas, generic green-helmet safety officer illustration, **"Welcome to Sentinel Safe"**, **"Universal Site EHS & Safety Management"**, and the Safety Orange **Continue with Google** button.
    - After Google Sign-In, the app waits for server confirmation of membership (zero setup-screen flash).
    - If the user has no workspace yet:
-     - **Super-Admin (`rhsingh411@gmail.com`)** sees *Create Manager Workspace* and *Join a Site Team*.
-     - **Any other user (e.g., `jyosna374@gmail.com`)** sees **ONLY** *Join a Site Team* (Site Invite Code input + Find + Request Manager Approval).
+     - **Super-Admin (`<super-admin-email>`)** sees *Create Manager Workspace* and *Join a Site Team*.
+     - **Any other user (e.g., `<user-email>`)** sees **ONLY** *Join a Site Team* (Site Invite Code input + Find + Request Manager Approval).
      - Below the Join card, a subtle secondary button—*"Setting up a brand-new site? Request Manager Workspace Access"*—opens a quick request sheet (Company Name, Site Name, Location, Purpose). Once submitted, the user sees a clear *Pending Super-Admin Review* status card (still unable to create a workspace).
-     - Inside **Team & Access**, **only `rhsingh411@gmail.com`** sees a **Manager Requests** section with an unread count badge and one-tap **Approve** / **Decline** buttons. Once approved, that user's screen immediately switches to allow creating their Manager Workspace.
+     - Inside **Team & Access**, **only `<super-admin-email>`** sees a **Manager Requests** section with an unread count badge and one-tap **Approve** / **Decline** buttons. Once approved, that user's screen immediately switches to allow creating their Manager Workspace.
 2. **Mandatory Profile Photo Gate:**
    - Once approved in a workspace, if the user has not uploaded a profile photo yet, a blocking **Upload Your Profile Photo** screen prompts them to take a selfie (Camera via `FileProvider`) or pick a photo (zero-permission Android Photo Picker). *Save & Enter Site* unlocks the Dashboard once uploaded.
 3. **Real-Time Team Notifications & Cross-Team Viewing:**
@@ -9711,7 +9711,7 @@ This final plan delivers a universal Sentinel Safe front screen, strict invite-c
 ## 3. Key Product Decisions & Trade-Offs
 
 - **Decision 1 — Server-Enforced Manager Workspace Creation Gate:**
-  - *Chosen Approach:* Lock `workspaces` creation in Firestore security rules to `rhsingh411@gmail.com` OR users with an `APPROVED` record in `managerAccessRequests/{uid}` approved strictly by `rhsingh411@gmail.com`.
+  - *Chosen Approach:* Lock `workspaces` creation in Firestore security rules to `<super-admin-email>` OR users with an `APPROVED` record in `managerAccessRequests/{uid}` approved strictly by `<super-admin-email>`.
   - *Why:* Hiding the button in the UI alone is only cosmetic; enforcing it in Firestore rules guarantees that no unauthorized user can spin up rogue workspaces even if they share the APK widely, while still giving you a 1-tap way to onboard legitimate new Site Managers.
 
 - **Decision 2 — Universal Pre-Login Screen vs. Post-Login Site Branding:**
@@ -9741,7 +9741,7 @@ This final plan delivers a universal Sentinel Safe front screen, strict invite-c
                                        ▼
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │  Controlled Workspace Access Gate (Server-Enforced in Firestore Rules)       │
-│  • Super-Admin (rhsingh411@gmail.com): Create Workspace OR Join by Code      │
+│  • Super-Admin (<super-admin-email>): Create Workspace OR Join by Code      │
 │  • Everyone else: Join Site via Invite Code ONLY                             │
 │    └─ Secondary: "Request Manager Access" -> managerAccessRequests/{uid}     │
 │       -> Super-Admin Approves/Declines -> Unlocks Create Workspace           │
@@ -9777,8 +9777,8 @@ This final plan delivers a universal Sentinel Safe front screen, strict invite-c
 
 1. **Super-Admin Manager Access Requests (`managerAccessRequests/{uid}`):**
    - Fields: `uid`, `email`, `displayName`, `companyName`, `siteName`, `siteLocation`, `reason`, `status` (`PENDING`, `APPROVED`, `DECLINED`), `reviewedByEmail`, `createdAt`, `updatedAt`.
-   - Security Rules: Signed-in user can `get`, `create` (`status == 'PENDING'`), or `delete` (while `PENDING`) their own doc `managerAccessRequests/{request.auth.uid}`. Only Super-Admin (`request.auth.token.email == 'rhsingh411@gmail.com'`) can `list` all requests and `update` `status` to `APPROVED` or `DECLINED`.
-   - `workspaces/{workspaceId}` `allow create` requires `request.auth.token.email == 'rhsingh411@gmail.com'` OR `exists(/databases/$(database)/documents/managerAccessRequests/$(request.auth.uid)) && get(...).data.status == 'APPROVED'`.
+   - Security Rules: Signed-in user can `get`, `create` (`status == 'PENDING'`), or `delete` (while `PENDING`) their own doc `managerAccessRequests/{request.auth.uid}`. Only Super-Admin (`request.auth.token.email == '<super-admin-email>'`) can `list` all requests and `update` `status` to `APPROVED` or `DECLINED`.
+   - `workspaces/{workspaceId}` `allow create` requires `request.auth.token.email == '<super-admin-email>'` OR `exists(/databases/$(database)/documents/managerAccessRequests/$(request.auth.uid)) && get(...).data.status == 'APPROVED'`.
 2. **Workspace Member Profile Photo & Teammate Avatars:**
    - Extend `workspaces/{workspaceId}/members/{memberUid}` with optional `profilePhotoBase64` (`<= 180,000` chars); allow members to self-update `profilePhotoBase64` without escalating role/status; allow all approved members (`isActiveWorkspaceMember`) to read the workspace member roster so avatars appear everywhere.
 3. **Site-Wide Read Access + Strict Creator/Manager Edit Ownership:**
