@@ -44,7 +44,7 @@ data class CategoryEmblemStyle(
 
 object SafetyCategoryEmblems {
     fun styleFor(category: SafetyLibraryCategory): CategoryEmblemStyle = when (category) {
-        SafetyLibraryCategory.GENERAL_SAFETY -> CategoryEmblemStyle(Icons.Filled.HealthAndSafety, Color(0xFFD6F1E6), Color(0xFF044E39))
+        SafetyLibraryCategory.GENERAL_SAFETY -> CategoryEmblemStyle(Icons.Filled.HealthAndSafety, Color(0xFFE6F2FC), Color(0xFF032340))
         SafetyLibraryCategory.LIFE_SAVING_RULES -> CategoryEmblemStyle(Icons.Filled.GppGood, Color(0xFFFDE8E8), Color(0xFFB91C1C))
         SafetyLibraryCategory.PPE_AWARENESS -> CategoryEmblemStyle(Icons.Filled.Engineering, Color(0xFFE0F2FE), Color(0xFF0369A1))
         SafetyLibraryCategory.WORKING_AT_HEIGHT -> CategoryEmblemStyle(Icons.Filled.Architecture, Color(0xFFFFEDD5), Color(0xFFC2410C))
@@ -57,13 +57,13 @@ object SafetyCategoryEmblems {
         SafetyLibraryCategory.EXCAVATION -> CategoryEmblemStyle(Icons.Filled.Construction, Color(0xFFFFF1E6), Color(0xFF9A3412))
         SafetyLibraryCategory.CHEMICAL_SAFETY -> CategoryEmblemStyle(Icons.Filled.Science, Color(0xFFEDE9FE), Color(0xFF6D28D9))
         SafetyLibraryCategory.HOUSEKEEPING_STORAGE -> CategoryEmblemStyle(Icons.Filled.CleaningServices, Color(0xFFDCFCE7), Color(0xFF15803D))
-        SafetyLibraryCategory.ENVIRONMENTAL_SAFETY -> CategoryEmblemStyle(Icons.Filled.Eco, Color(0xFFD1FAE5), Color(0xFF047857))
+        SafetyLibraryCategory.ENVIRONMENTAL_SAFETY -> CategoryEmblemStyle(Icons.Filled.Eco, Color(0xFFECF8DF), Color(0xFF2F7500))
         SafetyLibraryCategory.BEHAVIOUR_BASED_SAFETY -> CategoryEmblemStyle(Icons.Filled.Psychology, Color(0xFFE0F2FE), Color(0xFF0284C7))
         SafetyLibraryCategory.STOP_WORK_AUTHORITY -> CategoryEmblemStyle(Icons.Filled.PanTool, Color(0xFFFEE2E2), Color(0xFF991B1B))
         SafetyLibraryCategory.TOOLBOX_TALKS -> CategoryEmblemStyle(Icons.Filled.Campaign, Color(0xFFFFEDD5), Color(0xFFEA580C))
         SafetyLibraryCategory.DEFINITIONS_ABBREVIATIONS -> CategoryEmblemStyle(Icons.AutoMirrored.Filled.MenuBook, Color(0xFFECFCCB), Color(0xFF3F6212))
         SafetyLibraryCategory.CLEANROOM_SEMICONDUCTOR -> CategoryEmblemStyle(Icons.Filled.Hardware, Color(0xFFCFFAFE), Color(0xFF0E7490))
-        SafetyLibraryCategory.CHECKLISTS_TRAINING -> CategoryEmblemStyle(Icons.Filled.Checklist, Color(0xFFD6F1E6), Color(0xFF065F46))
+        SafetyLibraryCategory.CHECKLISTS_TRAINING -> CategoryEmblemStyle(Icons.Filled.Checklist, Color(0xFFE6F2FC), Color(0xFF0070D1))
     }
 }
 

@@ -222,8 +222,8 @@ fun ReportsScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .testTag("reports_hub_list"),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item {
                 SectionHeader("Site EHS Registers & Compliance Exports")
@@ -489,12 +489,12 @@ private fun ReportExportCard(
         border = BorderStroke(1.dp, colors.cardBorder)
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(11.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(icon, contentDescription = null, tint = colors.emeraldHeader, modifier = Modifier.size(26.dp))
                 Column(modifier = Modifier.weight(1f)) {
@@ -556,7 +556,7 @@ private fun AiReportDraftStudioCard(
         border = BorderStroke(1.2.dp, colors.emeraldHeader.copy(alpha = 0.35f))
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(11.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(

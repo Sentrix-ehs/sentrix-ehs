@@ -194,8 +194,8 @@ fun EhsTeamContactsScreen(
         modifier = Modifier
             .fillMaxSize()
             .testTag("ehs_team_contacts_list"),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         // Dynamic EHS-themed Hero Banner
         item(key = "contacts_hero") {
@@ -213,7 +213,7 @@ fun EhsTeamContactsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Surface(
                             shape = RoundedCornerShape(14.dp),
@@ -394,7 +394,7 @@ fun EhsTeamContactsScreen(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     UserAvatar(
                         displayName = target.displayName,
@@ -444,9 +444,9 @@ fun EhsTeamContactsScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                                .padding(horizontal = 12.dp, vertical = 9.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
                                 imageVector = if (isUrgent) Icons.Filled.WarningAmber else Icons.AutoMirrored.Filled.Chat,
@@ -500,12 +500,12 @@ private fun EhsContactCard(
             .testTag("ehs_contact_card_${member.effectiveUid}")
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(11.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 UserAvatar(
                     displayName = member.displayName,

@@ -509,7 +509,7 @@ private fun SiteReferenceDocCard(
         border = BorderStroke(1.dp, colors.cardBorder)
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(11.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
@@ -678,7 +678,7 @@ private fun UploadReferencePdfDialog(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
                     .padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
                     text = "Upload Site Reference PDF",
@@ -829,7 +829,7 @@ private fun EditReferenceMetadataDialog(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
                     .padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text("Edit Reference Details", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1264,7 +1264,7 @@ fun InAppPdfReaderDialog(
                                 state = listState,
                                 userScrollEnabled = zoomScale <= 1.02f,
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 14.dp),
-                                verticalArrangement = Arrangement.spacedBy(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(9.dp),
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .graphicsLayer {
@@ -1462,7 +1462,7 @@ private fun PdfScrollPageCard(
         Surface(
             shape = RoundedCornerShape(4.dp),
             color = Color.White,
-            shadowElevation = 4.dp,
+            shadowElevation = 0.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(aspectRatio)
@@ -1481,7 +1481,7 @@ private fun PdfScrollPageCard(
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(
-                        color = Color(0xFF044E39),
+                        color = Color(0xFF032340),
                         strokeWidth = 2.5.dp,
                         modifier = Modifier.size(28.dp)
                     )

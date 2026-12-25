@@ -200,10 +200,10 @@ fun HseCelebrationOverlay(
 ) {
     val particles = remember {
         val palette = listOf(
-            Color(0xFF10B981),
-            Color(0xFFF59E0B),
-            Color(0xFF34D399),
-            Color(0xFFFBBF24),
+            Color(0xFF0070D1),
+            Color(0xFF7ED900),
+            Color(0xFF032340),
+            Color(0xFF49A800),
             Color(0xFF38BDF8),
             Color(0xFFFFFFFF)
         )
@@ -469,7 +469,7 @@ fun DailyHseTipAndPpeDialog(
                             Text(
                                 text = "Stay safe on shift, ${userName.substringBefore(" ").ifBlank { "Team" }}",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = Color(0xFFA7F3D0)
+                                color = Color(0xFF7ED900)
                             )
                         }
                     }
@@ -529,7 +529,7 @@ fun DailyHseTipAndPpeDialog(
                                 text = "${selectedPpe.size}/${PPE_CHECK_ITEMS.size} Ready",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = if (selectedPpe.size == PPE_CHECK_ITEMS.size) Color(0xFF059669) else Color(0xFFD97706)
+                                color = if (selectedPpe.size == PPE_CHECK_ITEMS.size) Color(0xFF49A800) else Color(0xFFD97706)
                             )
                         }
 
@@ -540,12 +540,12 @@ fun DailyHseTipAndPpeDialog(
                             PPE_CHECK_ITEMS.forEach { item ->
                                 val isChecked = item in selectedPpe
                                 val bgColor by animateColorAsState(
-                                    targetValue = if (isChecked) Color(0xFFDCFCE7) else MaterialTheme.colorScheme.surfaceVariant,
+                                    targetValue = if (isChecked) Color(0xFFECF8DF) else MaterialTheme.colorScheme.surfaceVariant,
                                     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                                     label = "ppe_bg_$item"
                                 )
                                 val borderColor by animateColorAsState(
-                                    targetValue = if (isChecked) Color(0xFF059669) else MaterialTheme.colorScheme.outlineVariant,
+                                    targetValue = if (isChecked) Color(0xFF49A800) else MaterialTheme.colorScheme.outlineVariant,
                                     label = "ppe_border_$item"
                                 )
                                 Surface(
@@ -566,14 +566,14 @@ fun DailyHseTipAndPpeDialog(
                                         Icon(
                                             imageVector = if (isChecked) Icons.Filled.CheckCircle else Icons.Filled.Shield,
                                             contentDescription = null,
-                                            tint = if (isChecked) Color(0xFF059669) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            tint = if (isChecked) Color(0xFF49A800) else MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Text(
                                             text = item,
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = if (isChecked) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (isChecked) Color(0xFF065F46) else MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = if (isChecked) Color(0xFF032340) else MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -588,7 +588,7 @@ fun DailyHseTipAndPpeDialog(
                         enabled = selectedPpe.isNotEmpty(),
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF065F46),
+                            containerColor = Color(0xFF032340),
                             contentColor = Color.White
                         ),
                         modifier = Modifier

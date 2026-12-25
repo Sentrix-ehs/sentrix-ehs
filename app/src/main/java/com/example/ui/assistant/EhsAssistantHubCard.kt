@@ -103,7 +103,7 @@ fun EhsAssistantHubCard(
 
     Surface(
         shape = RoundedCornerShape(22.dp),
-        shadowElevation = 4.dp,
+        shadowElevation = 0.dp,
         border = BorderStroke(1.3.dp, HubLime.copy(alpha = 0.65f)),
         modifier = modifier
             .fillMaxWidth()
@@ -129,7 +129,7 @@ fun EhsAssistantHubCard(
                     .clickable { expanded = !expanded }
                     .padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Box(
                     modifier = Modifier.size(72.dp),
@@ -551,7 +551,7 @@ fun CompactMascotWelcomePill(
         shape = RoundedCornerShape(18.dp),
         color = containerBg,
         border = BorderStroke(1.2.dp, borderCol),
-        shadowElevation = 3.dp,
+        shadowElevation = 0.dp,
         modifier = modifier
             .fillMaxWidth()
             .testTag("mascot_welcome_pill")
@@ -559,7 +559,7 @@ fun CompactMascotWelcomePill(
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Image(
                 painter = painterResource(id = MascotExpression.WELCOME.drawableRes),
@@ -610,5 +610,5 @@ private fun hubTileAccentColor(key: HubTileIconKey): Color = when (key) {
     HubTileIconKey.TRAINING -> Color(0xFF1D4ED8)
     HubTileIconKey.TBT -> Color(0xFF7E22CE)
     HubTileIconKey.INCIDENT -> Color(0xFFBE123C)
-    HubTileIconKey.CHECKLISTS -> Color(0xFF047857)
+    HubTileIconKey.CHECKLISTS -> Color(0xFF0070D1)
 }

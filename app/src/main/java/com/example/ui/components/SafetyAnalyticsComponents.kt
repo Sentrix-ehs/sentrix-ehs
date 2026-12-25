@@ -170,9 +170,10 @@ fun SafetyAlertsStrip(
     val iconTint = if (hasCritical) colors.openRed else colors.wipAmber
 
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = bgTint),
         border = BorderStroke(1.dp, borderTint),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier
             .fillMaxWidth()
             .testTag("safety_alerts_strip")
@@ -180,8 +181,8 @@ fun SafetyAlertsStrip(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -320,7 +321,7 @@ fun ObservationRiskDonutCard(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, colors.cardBorder),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier
             .fillMaxWidth()
             .testTag("risk_donut_card")
@@ -328,8 +329,8 @@ fun ObservationRiskDonutCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -395,17 +396,17 @@ fun ObservationRiskDonutCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .size(112.dp)
+                        .size(98.dp)
                         .semantics { contentDescription = "Closure rate ${snapshot.closureRatePercent} percent" }
                 ) {
-                    Canvas(modifier = Modifier.size(112.dp)) {
-                        val strokeW = 14.dp.toPx()
+                    Canvas(modifier = Modifier.size(98.dp)) {
+                        val strokeW = 12.dp.toPx()
                         val inset = strokeW / 2f
                         val arcSize = Size(size.width - strokeW, size.height - strokeW)
                         val topLeft = Offset(inset, inset)
@@ -451,7 +452,7 @@ fun ObservationRiskDonutCard(
                         )
                         Text(
                             text = "Closed",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -518,7 +519,7 @@ fun RiskHotspotsCard(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, colors.cardBorder),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier
             .fillMaxWidth()
             .testTag("risk_hotspots_card")
@@ -526,8 +527,8 @@ fun RiskHotspotsCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -658,7 +659,7 @@ private fun HotspotLegendDot(label: String, color: Color) {
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }

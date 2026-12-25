@@ -179,7 +179,7 @@ fun FirstAidScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 92.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 if (cases.isEmpty()) {
                     item {
@@ -203,7 +203,7 @@ fun FirstAidScreen(
                             border = BorderStroke(1.dp, colors.cardBorder),
                             shape = MaterialTheme.shapes.medium
                         ) {
-                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Column(modifier = Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -355,8 +355,8 @@ private fun FirstAidFormScreen(
                 .padding(innerPadding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             OutlinedTextField(value = customSerial, onValueChange = { customSerial = it }, label = { Text("Custom Serial (optional, auto FA-0001)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -413,6 +413,16 @@ private fun FirstAidFormScreen(
                     } else {
                         newBeforePhotos.removeAt(idx - keptBeforeIds.size)
                     }
+                },
+                onRotateAt = { idx, rotated ->
+                    if (idx < keptBeforeIds.size) {
+                        keptBeforeIds.removeAt(idx)
+                        if (idx in keptBeforeB64.indices) keptBeforeB64.removeAt(idx)
+                        newBeforePhotos.add(0, rotated)
+                    } else {
+                        val ni = idx - keptBeforeIds.size
+                        if (ni in newBeforePhotos.indices) newBeforePhotos[ni] = rotated
+                    }
                 }
             )
 
@@ -430,6 +440,16 @@ private fun FirstAidFormScreen(
                         keptAfterIds.removeAt(idx); keptAfterB64.removeAt(idx)
                     } else {
                         newAfterPhotos.removeAt(idx - keptAfterIds.size)
+                    }
+                },
+                onRotateAt = { idx, rotated ->
+                    if (idx < keptAfterIds.size) {
+                        keptAfterIds.removeAt(idx)
+                        if (idx in keptAfterB64.indices) keptAfterB64.removeAt(idx)
+                        newAfterPhotos.add(0, rotated)
+                    } else {
+                        val ni = idx - keptAfterIds.size
+                        if (ni in newAfterPhotos.indices) newAfterPhotos[ni] = rotated
                     }
                 }
             )

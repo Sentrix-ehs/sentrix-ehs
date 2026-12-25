@@ -50,30 +50,34 @@ object SafetyPosterPdfGenerator {
 
         val accentColor = categoryAccentInt(item.category)
         val headerPaint = Paint().apply { color = accentColor }
-        val softBgPaint = Paint().apply { color = Color.rgb(244, 247, 245) }
-        val greenBgPaint = Paint().apply { color = Color.rgb(232, 245, 238) }
+        val softBgPaint = Paint().apply { color = SentrixPdfBranding.SOFT_BG }
+        val greenBgPaint = Paint().apply { color = Color.rgb(236, 248, 223) }
         val redBgPaint = Paint().apply { color = Color.rgb(254, 238, 238) }
         val amberBgPaint = Paint().apply { color = Color.rgb(255, 245, 232) }
-        val borderPaint = Paint().apply { color = Color.rgb(210, 215, 212); style = Paint.Style.STROKE; strokeWidth = 1f * scale }
+        val borderPaint = Paint().apply { color = SentrixPdfBranding.COOL_BORDER; style = Paint.Style.STROKE; strokeWidth = 1f * scale }
 
-        // Top Header Band
+        // Top Header Band with SENTRIX electric-blue & safety-lime bottom accent stripe
         val hdrH = 84f * scale
         c.drawRect(0f, 0f, pageW.toFloat(), hdrH, headerPaint)
+        c.drawRect(0f, hdrH - 4f * scale, pageW.toFloat(), hdrH, Paint().apply { color = SentrixPdfBranding.ELECTRIC_BLUE })
+        c.drawRect(0f, hdrH - 4f * scale, margin + 88f * scale, hdrH, Paint().apply { color = SentrixPdfBranding.SAFETY_LIME })
 
         var titleStartX = margin
         val logoBmp = PhotoProcessor.decodeBase64ToBitmap(siteProfile?.logoBase64)
+            ?: SentrixPdfBranding.getShieldBitmap()
         if (logoBmp != null) {
             val box = 48f * scale
-            val dest = RectF(margin, 18f * scale, margin + box, 18f * scale + box)
+            val dest = RectF(margin, 16f * scale, margin + box, 16f * scale + box)
             c.drawRoundRect(dest, 8f * scale, 8f * scale, Paint().apply { color = Color.WHITE })
-            c.drawBitmap(logoBmp, null, dest, null)
+            val pad = 3f * scale
+            c.drawBitmap(logoBmp, null, RectF(dest.left + pad, dest.top + pad, dest.right - pad, dest.bottom - pad), Paint(Paint.FILTER_BITMAP_FLAG))
             titleStartX += box + 12f * scale
         }
 
         val siteLabel = siteProfile?.companyName?.ifBlank { "SENTRIX" } ?: "SENTRIX"
-        val siteSub = siteProfile?.headerSubtitle?.ifBlank { "EHS Awareness Poster" } ?: "EHS Awareness Poster"
+        val siteSub = siteProfile?.headerSubtitle?.ifBlank { "Intelligent EHS Management" } ?: "Intelligent EHS Management"
         val topLabelPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(225, 245, 235)
+            color = SentrixPdfBranding.ICE_SUBTITLE
             textSize = 10f * scale
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
@@ -147,7 +151,7 @@ object SafetyPosterPdfGenerator {
             val cappedH = boxH.coerceAtMost(pageH - y - 92f * scale).coerceAtLeast(50f * scale)
 
             c.drawRoundRect(RectF(margin, y, margin + colW, y + cappedH), 8f * scale, 8f * scale, greenBgPaint)
-            c.drawText(if (languageMode == LibraryLanguageMode.HINDI) "क्या करें (DO's)" else "DO's", margin + 8f * scale, y + 16f * scale, TextPaint(sectionTitlePaint).apply { color = Color.rgb(4, 90, 62) })
+            c.drawText(if (languageMode == LibraryLanguageMode.HINDI) "क्या करें (DO's)" else "DO's", margin + 8f * scale, y + 16f * scale, TextPaint(sectionTitlePaint).apply { color = Color.rgb(47, 117, 0) })
             drawWrappedText(c, dosText, bodyPaint, margin + 8f * scale, y + 22f * scale, (colW - 16f * scale).toInt())
 
             val rightX = margin + colW + 12f * scale
@@ -167,11 +171,11 @@ object SafetyPosterPdfGenerator {
 
         // Footer
         val footerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(100, 110, 105)
+            color = SentrixPdfBranding.MUTED_INK
             textSize = 8.5f * scale
         }
         c.drawLine(margin, pageH - 34f * scale, pageW - margin, pageH - 34f * scale, borderPaint)
-        c.drawText("$siteLabel  |  $siteSub  |  ${item.sourceCitation()}", margin, pageH - 18f * scale, footerPaint)
+        c.drawText("SENTRIX · $siteLabel  |  $siteSub  |  ${item.sourceCitation()}", margin, pageH - 18f * scale, footerPaint)
 
         doc.finishPage(page)
         doc.writeTo(outputStream)
@@ -227,7 +231,7 @@ object SafetyPosterPdfGenerator {
         SafetyLibraryCategory.CHEMICAL_SAFETY -> Color.rgb(109, 40, 217)
         SafetyLibraryCategory.CLEANROOM_SEMICONDUCTOR -> Color.rgb(14, 116, 144)
         SafetyLibraryCategory.LIFTING_RIGGING -> Color.rgb(3, 105, 161)
-        else -> Color.rgb(4, 78, 57)
+        else -> SentrixPdfBranding.NAVY_PRIMARY
     }
 
     private fun drawWrappedText(canvas: Canvas, text: String, paint: TextPaint, x: Float, y: Float, width: Int) {

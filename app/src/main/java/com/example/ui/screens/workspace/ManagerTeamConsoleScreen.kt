@@ -118,7 +118,7 @@ fun ManagerTeamConsoleScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
         item { Spacer(Modifier.height(4.dp)) }
 
@@ -256,7 +256,7 @@ fun ManagerTeamConsoleScreen(
                                 enabled = !isBusy,
                                 colors = SwitchDefaults.colors(
                                     checkedThumbColor = colors.emeraldHeader,
-                                    checkedTrackColor = Color(0xFFA7F3D0),
+                                    checkedTrackColor = Color(0xFF7ED900),
                                     uncheckedThumbColor = Color.White,
                                     uncheckedTrackColor = Color.White.copy(alpha = 0.3f)
                                 ),
@@ -278,7 +278,7 @@ fun ManagerTeamConsoleScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
-                        modifier = Modifier.padding(16.dp),
+                        modifier = Modifier.padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -455,7 +455,7 @@ fun ManagerTeamConsoleScreen(
                         .testTag("super_admin_apk_share_card")
                 ) {
                     Column(
-                        modifier = Modifier.padding(16.dp),
+                        modifier = Modifier.padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Row(
@@ -554,7 +554,7 @@ fun ManagerTeamConsoleScreen(
                         border = BorderStroke(1.dp, colors.cardBorder),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.AdminPanelSettings, contentDescription = null, tint = colors.emeraldHeader)
                             Spacer(Modifier.width(12.dp))
                             Text(
@@ -580,7 +580,7 @@ fun ManagerTeamConsoleScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier.padding(14.dp),
+                            modifier = Modifier.padding(11.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Row(
@@ -742,7 +742,7 @@ private fun PendingMemberCard(
         border = BorderStroke(1.dp, colors.wipAmber.copy(alpha = 0.5f)),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(modifier = Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 UserAvatar(member.displayName, member.profilePhotoBase64, size = 40.dp)
                 Spacer(Modifier.width(12.dp))
@@ -791,7 +791,7 @@ private fun ApprovedMemberCard(
         border = BorderStroke(1.dp, colors.cardBorder),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier = Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 UserAvatar(member.displayName, member.profilePhotoBase64, size = 42.dp)
                 Spacer(Modifier.width(12.dp))

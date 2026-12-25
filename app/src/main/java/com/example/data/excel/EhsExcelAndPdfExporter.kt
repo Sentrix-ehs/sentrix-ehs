@@ -377,34 +377,36 @@ object EhsExcelAndPdfExporter {
         val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE; textSize = 13.5f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
-        val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(220, 245, 235); textSize = 9f }
+        val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = com.example.data.pdf.SentrixPdfBranding.ICE_SUBTITLE; textSize = 9f }
         val boldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(18, 28, 24); textSize = 10f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            color = com.example.data.pdf.SentrixPdfBranding.BODY_INK; textSize = 10f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
         val sectionLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(4, 78, 57); textSize = 9f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            color = com.example.data.pdf.SentrixPdfBranding.NAVY_PRIMARY; textSize = 9f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
-        val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(42, 52, 48); textSize = 8.8f }
-        val headerBg = Paint().apply { color = Color.rgb(4, 78, 57) }
-        val cardBg = Paint().apply { color = Color.rgb(252, 250, 246) }
-        val photoBg = Paint().apply { color = Color.rgb(245, 244, 240) }
-        val cardBorder = Paint().apply { color = Color.rgb(200, 195, 185); style = Paint.Style.STROKE; strokeWidth = 0.9f }
-        val photoBorder = Paint().apply { color = Color.rgb(160, 160, 155); style = Paint.Style.STROKE; strokeWidth = 0.8f }
+        val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = com.example.data.pdf.SentrixPdfBranding.BODY_INK; textSize = 8.8f }
+        val headerBg = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.NAVY_PRIMARY }
+        val cardBg = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.SOFT_BG }
+        val photoBg = Paint().apply { color = Color.rgb(238, 243, 248) }
+        val cardBorder = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.COOL_BORDER; style = Paint.Style.STROKE; strokeWidth = 0.9f }
+        val photoBorder = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.COOL_BORDER; style = Paint.Style.STROKE; strokeWidth = 0.8f }
 
         var pageNum = 1
         var page = doc.startPage(PdfDocument.PageInfo.Builder(pageW, pageH, pageNum).create())
         var canvas = page.canvas
 
         fun drawPageHeader() {
-            canvas.drawRect(0f, 0f, pageW.toFloat(), 56f, headerBg)
-            canvas.drawText(
-                "${siteProfile?.companyName ?: "SENTRIX"} — EHS Observation Register",
-                margin, 24f, titlePaint
+            com.example.data.pdf.SentrixPdfBranding.drawHeader(
+                canvas = canvas,
+                pageWidth = pageW.toFloat(),
+                headerHeight = 56f,
+                title = "${siteProfile?.companyName ?: "SENTRIX"} — EHS Observation Register",
+                subtitle = "${siteProfile?.siteName.orEmpty().ifBlank { siteProfile?.headerSubtitle.orEmpty() }}  |  Total: ${observations.size}  |  Page $pageNum",
+                margin = margin,
+                titlePaint = titlePaint,
+                subtitlePaint = subPaint
             )
-            canvas.drawText(
-                "${siteProfile?.siteName.orEmpty().ifBlank { siteProfile?.headerSubtitle.orEmpty() }}  |  Total: ${observations.size}  |  Page $pageNum",
-                margin, 42f, subPaint
-            )
+            com.example.data.pdf.SentrixPdfBranding.drawFooter(canvas, pageW.toFloat(), pageH.toFloat(), margin, pageNum)
         }
 
         var y = 70f
@@ -545,31 +547,33 @@ object EhsExcelAndPdfExporter {
         val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE; textSize = 13.5f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
-        val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(220, 245, 235); textSize = 9f }
+        val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = com.example.data.pdf.SentrixPdfBranding.ICE_SUBTITLE; textSize = 9f }
         val boldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(4, 78, 57); textSize = 10.5f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            color = com.example.data.pdf.SentrixPdfBranding.NAVY_PRIMARY; textSize = 10.5f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
-        val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(40, 50, 46); textSize = 9f }
-        val headerBg = Paint().apply { color = Color.rgb(4, 78, 57) }
-        val cardBg = Paint().apply { color = Color.rgb(246, 252, 248) }
-        val photoBg = Paint().apply { color = Color.rgb(245, 244, 240) }
-        val cardBorder = Paint().apply { color = Color.rgb(185, 212, 198); style = Paint.Style.STROKE; strokeWidth = 0.9f }
-        val photoBorder = Paint().apply { color = Color.rgb(155, 165, 160); style = Paint.Style.STROKE; strokeWidth = 0.8f }
+        val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = com.example.data.pdf.SentrixPdfBranding.BODY_INK; textSize = 9f }
+        val headerBg = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.NAVY_PRIMARY }
+        val cardBg = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.SOFT_BG }
+        val photoBg = Paint().apply { color = Color.rgb(238, 243, 248) }
+        val cardBorder = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.COOL_BORDER; style = Paint.Style.STROKE; strokeWidth = 0.9f }
+        val photoBorder = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.COOL_BORDER; style = Paint.Style.STROKE; strokeWidth = 0.8f }
 
         var pageNum = 1
         var page = doc.startPage(PdfDocument.PageInfo.Builder(pageW, pageH, pageNum).create())
         var canvas = page.canvas
 
         fun drawHeader() {
-            canvas.drawRect(0f, 0f, pageW.toFloat(), 56f, headerBg)
-            canvas.drawText(
-                "${siteProfile?.companyName ?: "SENTRIX"} — Safety Good Practices Report",
-                margin, 24f, titlePaint
+            com.example.data.pdf.SentrixPdfBranding.drawHeader(
+                canvas = canvas,
+                pageWidth = pageW.toFloat(),
+                headerHeight = 56f,
+                title = "${siteProfile?.companyName ?: "SENTRIX"} — Safety Good Practices Report",
+                subtitle = "${siteProfile?.siteName.orEmpty().ifBlank { siteProfile?.headerSubtitle.orEmpty() }}  |  Total: ${practices.size}  |  Page $pageNum",
+                margin = margin,
+                titlePaint = titlePaint,
+                subtitlePaint = subPaint
             )
-            canvas.drawText(
-                "${siteProfile?.siteName.orEmpty().ifBlank { siteProfile?.headerSubtitle.orEmpty() }}  |  Total: ${practices.size}  |  Page $pageNum",
-                margin, 42f, subPaint
-            )
+            com.example.data.pdf.SentrixPdfBranding.drawFooter(canvas, pageW.toFloat(), pageH.toFloat(), margin, pageNum)
         }
 
         var y = 70f
@@ -652,82 +656,12 @@ object EhsExcelAndPdfExporter {
         photosById: Map<String, EhsPhoto>,
         siteProfile: SiteProfile?,
         outputStream: OutputStream
-    ): ExportPhotoStats {
-        val doc = PdfDocument()
-        val pageW = 595
-        val pageH = 842
-        val margin = 30f
-        val headerBg = Paint().apply { color = Color.rgb(4, 78, 57) }
-        val photoBg = Paint().apply { color = Color.rgb(245, 244, 240) }
-        val photoBorder = Paint().apply { color = Color.rgb(160, 165, 160); style = Paint.Style.STROKE; strokeWidth = 0.8f }
-        val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE; textSize = 14f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        }
-        val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(225, 245, 235); textSize = 9.5f }
-        val boldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(18, 28, 24); textSize = 11f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        }
-        val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(50, 60, 56); textSize = 9.5f }
-
-        var pageNum = 0
-        var embeddedCount = 0
-        var requestedCount = 0
-
-        records.sortedWith(compareBy<MergeablePermitRecord> { it.module.mergeOrder }.thenBy { it.serialNumber })
-            .forEach { rec ->
-                requestedCount += rec.photoIds.size
-                val decoded = rec.photoIds.mapNotNull { pid ->
-                    PhotoProcessor.decodeFreshBitmapForPdf(photosById[pid]?.dataBase64)
-                }
-                val photoPages = if (decoded.isEmpty()) listOf(emptyList()) else decoded.chunked(6)
-
-                photoPages.forEachIndexed { chunkIdx, pagePhotos ->
-                    pageNum++
-                    val page = doc.startPage(PdfDocument.PageInfo.Builder(pageW, pageH, pageNum).create())
-                    val c = page.canvas
-                    c.drawRect(0f, 0f, pageW.toFloat(), 58f, headerBg)
-                    c.drawText("${siteProfile?.companyName ?: "SENTRIX"} — ${rec.module.displayTitle}", margin, 26f, titlePaint)
-                    val contLabel = if (chunkIdx > 0) " (Photos cont.)" else ""
-                    c.drawText("${siteProfile?.headerSubtitle.orEmpty()}  |  ${rec.formattedSerial}$contLabel  |  Page $pageNum", margin, 44f, subPaint)
-
-                    var y = 78f
-                    c.drawText("Serial: ${rec.formattedSerial}   |   Date: ${rec.date}", margin, y, boldPaint)
-                    y += 17f
-                    c.drawText("Location: ${rec.location}   |   Submitted By: ${rec.submittedByName}", margin, y, bodyPaint)
-                    y += 17f
-                    c.drawText("Details: ${rec.summary.take(100)}", margin, y, bodyPaint)
-                    y += 20f
-
-                    var col = 0
-                    pagePhotos.forEach { bmp ->
-                        val x = margin + col * 270f
-                        val box = Rect(x.toInt(), y.toInt(), (x + 260).toInt(), (y + 196).toInt())
-                        PhotoProcessor.drawBitmapAspectFit(c, bmp, box, photoBg, photoBorder)
-                        bmp.recycle()
-                        embeddedCount++
-                        col++
-                        if (col == 2) {
-                            col = 0
-                            y += 208f
-                        }
-                    }
-                    doc.finishPage(page)
-                }
-            }
-
-        if (pageNum == 0) {
-            val emptyPage = doc.startPage(PdfDocument.PageInfo.Builder(pageW, pageH, 1).create())
-            emptyPage.canvas.drawText("No records selected for PDF merge.", margin, 80f, boldPaint)
-            doc.finishPage(emptyPage)
-        }
-        doc.writeTo(outputStream)
-        doc.close()
-        return ExportPhotoStats(
-            recordsExported = records.size,
-            photosEmbedded = embeddedCount,
-            photosRequested = requestedCount
-        )
-    }
+    ): ExportPhotoStats = com.example.data.pdf.SmartPermitPdfBuilder.writeMergedPermitsPdf(
+        records = records,
+        photosById = photosById,
+        siteProfile = siteProfile,
+        outputStream = outputStream
+    )
 
     fun writeKySheetPdf(
         record: KyRecord,
@@ -741,19 +675,27 @@ object EhsExcelAndPdfExporter {
         val page = doc.startPage(PdfDocument.PageInfo.Builder(pageW, pageH, 1).create())
         val c = page.canvas
 
-        val headerBg = Paint().apply { color = Color.rgb(4, 78, 57) }
-        val bannerBg = Paint().apply { color = Color.rgb(245, 240, 232) }
+        val headerBg = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.NAVY_PRIMARY }
+        val bannerBg = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.ICE_TABLE_HEADER }
         val stopBg = Paint().apply { color = Color.rgb(254, 226, 226) }
-        val border = Paint().apply { color = Color.rgb(180, 175, 165); style = Paint.Style.STROKE; strokeWidth = 0.8f }
+        val border = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.COOL_BORDER; style = Paint.Style.STROKE; strokeWidth = 0.8f }
         val whiteBold = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 13f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
-        val whiteSub = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(225, 245, 235); textSize = 9f }
-        val secPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(4, 78, 57); textSize = 10f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
-        val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(25, 32, 28); textSize = 8.4f }
+        val whiteSub = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = com.example.data.pdf.SentrixPdfBranding.ICE_SUBTITLE; textSize = 9f }
+        val secPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = com.example.data.pdf.SentrixPdfBranding.NAVY_PRIMARY; textSize = 10f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
+        val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = com.example.data.pdf.SentrixPdfBranding.BODY_INK; textSize = 8.4f }
         val redBold = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(185, 28, 28); textSize = 8.5f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
 
-        c.drawRect(0f, 0f, pageW.toFloat(), 52f, headerBg)
-        c.drawText("K.Y. / PRE-WORK HAZARD ASSESSMENT SHEET", margin, 24f, whiteBold)
-        c.drawText("${siteProfile?.companyName ?: "SENTRIX"} · ${siteProfile?.siteName.orEmpty()}  |  ${record.formattedSerial}", margin, 40f, whiteSub)
+        com.example.data.pdf.SentrixPdfBranding.drawHeader(
+            canvas = c,
+            pageWidth = pageW.toFloat(),
+            headerHeight = 52f,
+            title = "K.Y. / PRE-WORK HAZARD ASSESSMENT SHEET",
+            subtitle = "${siteProfile?.companyName ?: "SENTRIX"} · ${siteProfile?.siteName.orEmpty()}  |  ${record.formattedSerial}",
+            margin = margin,
+            titlePaint = whiteBold,
+            subtitlePaint = whiteSub
+        )
+        com.example.data.pdf.SentrixPdfBranding.drawFooter(c, pageW.toFloat(), pageH.toFloat(), margin, 1)
 
         var y = 66f
         c.drawText("1. BASIC INFORMATION", margin, y, secPaint)

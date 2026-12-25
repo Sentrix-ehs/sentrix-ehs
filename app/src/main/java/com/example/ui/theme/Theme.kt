@@ -49,11 +49,21 @@ data class EhsExtendedColors(
 val LocalEhsColors = staticCompositionLocalOf { EhsExtendedColors() }
 
 private val SentinelShapes = Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(18.dp),
-    extraLarge = RoundedCornerShape(24.dp)
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(10.dp),
+    large = RoundedCornerShape(12.dp),
+    extraLarge = RoundedCornerShape(16.dp)
 )
+
+object SentrixDensity {
+    val screenPad = 12.dp
+    val sectionGap = 10.dp
+    val itemGap = 8.dp
+    val cardPad = 10.dp
+    val cardPadWide = 12.dp
+    val pillH = 8.dp
+    val pillV = 3.dp
+}
 
 @Composable
 fun SentinelSafeTheme(
@@ -89,7 +99,7 @@ fun SentinelSafeTheme(
         surfaceVariant = mutedSurface,
         onSurfaceVariant = InkSecondary,
         outline = borderColor,
-        outlineVariant = borderColor.copy(alpha = 0.65f),
+        outlineVariant = borderColor.copy(alpha = 0.85f),
         error = StatusRed,
         onError = Color.White,
         errorContainer = StatusRedSoft,

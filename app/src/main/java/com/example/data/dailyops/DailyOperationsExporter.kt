@@ -74,13 +74,13 @@ object DailyOperationsExporter {
         val pageW = 842 // A4 Landscape
         val pageH = 595
         val margin = 24f
-        val hdrBg = Paint().apply { color = Color.rgb(4, 78, 57) }
-        val tblHdrBg = Paint().apply { color = Color.rgb(230, 244, 238) }
-        val border = Paint().apply { color = Color.rgb(190, 185, 175); style = Paint.Style.STROKE; strokeWidth = 0.6f }
+        val hdrBg = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.NAVY_PRIMARY }
+        val tblHdrBg = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.ICE_TABLE_HEADER }
+        val border = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.COOL_BORDER; style = Paint.Style.STROKE; strokeWidth = 0.6f }
         val titleP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 13f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
-        val subP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(220, 245, 235); textSize = 9f }
-        val thP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(4, 78, 57); textSize = 7.4f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
-        val tdP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(25, 32, 28); textSize = 7.4f }
+        val subP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = com.example.data.pdf.SentrixPdfBranding.ICE_SUBTITLE; textSize = 9f }
+        val thP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = com.example.data.pdf.SentrixPdfBranding.NAVY_PRIMARY; textSize = 7.4f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
+        val tdP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = com.example.data.pdf.SentrixPdfBranding.BODY_INK; textSize = 7.4f }
 
         val cols = listOf(
             "Date" to 64f, "D.Stf" to 38f, "D.Wrk" to 42f, "D.Hr" to 34f, "D.MH" to 52f,
@@ -94,9 +94,17 @@ object DailyOperationsExporter {
         var c = page.canvas
 
         fun drawHeader(): Float {
-            c.drawRect(0f, 0f, pageW.toFloat(), 48f, hdrBg)
-            c.drawText("${siteProfile?.companyName ?: "SENTRIX"} — Daily Manpower & Safe Man-Hours Register", margin, 22f, titleP)
-            c.drawText("${siteProfile?.headerSubtitle.orEmpty()}  |  Page $pageNum", margin, 38f, subP)
+            com.example.data.pdf.SentrixPdfBranding.drawHeader(
+                canvas = c,
+                pageWidth = pageW.toFloat(),
+                headerHeight = 48f,
+                title = "${siteProfile?.companyName ?: "SENTRIX"} — Daily Manpower & Safe Man-Hours Register",
+                subtitle = "${siteProfile?.headerSubtitle.orEmpty()}  |  Page $pageNum",
+                margin = margin,
+                titlePaint = titleP,
+                subtitlePaint = subP
+            )
+            com.example.data.pdf.SentrixPdfBranding.drawFooter(c, pageW.toFloat(), pageH.toFloat(), margin, pageNum)
             val y = 58f
             c.drawRect(margin, y, pageW - margin, y + 20f, tblHdrBg)
             var x = margin
@@ -211,13 +219,13 @@ object DailyOperationsExporter {
         val pageW = 842
         val pageH = 595
         val margin = 24f
-        val hdrBg = Paint().apply { color = Color.rgb(4, 78, 57) }
-        val tblHdrBg = Paint().apply { color = Color.rgb(255, 244, 232) }
-        val border = Paint().apply { color = Color.rgb(190, 185, 175); style = Paint.Style.STROKE; strokeWidth = 0.6f }
+        val hdrBg = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.NAVY_PRIMARY }
+        val tblHdrBg = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.ICE_TABLE_HEADER }
+        val border = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.COOL_BORDER; style = Paint.Style.STROKE; strokeWidth = 0.6f }
         val titleP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 13f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
-        val subP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(220, 245, 235); textSize = 9f }
-        val thP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(140, 45, 12); textSize = 7.4f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
-        val tdP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(25, 32, 28); textSize = 7.4f }
+        val subP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = com.example.data.pdf.SentrixPdfBranding.ICE_SUBTITLE; textSize = 9f }
+        val thP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = com.example.data.pdf.SentrixPdfBranding.NAVY_PRIMARY; textSize = 7.4f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
+        val tdP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = com.example.data.pdf.SentrixPdfBranding.BODY_INK; textSize = 7.4f }
 
         val sortedLogs = logs.sortedBy { it.dateIso }
         val latestCfg = sortedLogs.lastOrNull { it.customCategoriesJson.isNotBlank() }?.parsedCustomConfig
@@ -246,9 +254,17 @@ object DailyOperationsExporter {
         var c = page.canvas
 
         fun drawHeader(): Float {
-            c.drawRect(0f, 0f, pageW.toFloat(), 48f, hdrBg)
-            c.drawText("${siteProfile?.companyName ?: "SENTRIX"} — Daily Work Permit Summary", margin, 22f, titleP)
-            c.drawText("${siteProfile?.headerSubtitle.orEmpty()}  |  Page $pageNum", margin, 38f, subP)
+            com.example.data.pdf.SentrixPdfBranding.drawHeader(
+                canvas = c,
+                pageWidth = pageW.toFloat(),
+                headerHeight = 48f,
+                title = "${siteProfile?.companyName ?: "SENTRIX"} — Daily Work Permit Summary",
+                subtitle = "${siteProfile?.headerSubtitle.orEmpty()}  |  Page $pageNum",
+                margin = margin,
+                titlePaint = titleP,
+                subtitlePaint = subP
+            )
+            com.example.data.pdf.SentrixPdfBranding.drawFooter(c, pageW.toFloat(), pageH.toFloat(), margin, pageNum)
             val y = 58f
             c.drawRect(margin, y, pageW - margin, y + 20f, tblHdrBg)
             var x = margin

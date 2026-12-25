@@ -1,6 +1,6 @@
 package com.example.ui.screens.icleandocs
 
-import android.graphics.BitmapFactory
+import android.graphics.Bitmap
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.BackHandler
@@ -74,8 +74,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.example.data.media.PhotoProcessor
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -121,7 +125,7 @@ private fun IcleanDocFileType.visual(): FileTypeVisual = when (this) {
     )
     IcleanDocFileType.EXCEL -> FileTypeVisual(
         icon = Icons.Filled.TableChart,
-        accent = Color(0xFF059669),
+        accent = Color(0xFF0070D1),
         softBg = Color(0xFFDCFCE7)
     )
     IcleanDocFileType.IMAGE -> FileTypeVisual(
@@ -248,7 +252,7 @@ fun IcleanEhsDocumentsScreen(
                     onClick = { showUploadDialog = true },
                     icon = { Icon(Icons.Filled.CloudUpload, contentDescription = null) },
                     text = { Text(stringResource(R.string.iclean_docs_share_cta), fontWeight = FontWeight.Bold) },
-                    containerColor = Color(0xFF065F46),
+                    containerColor = Color(0xFF032340),
                     contentColor = Color.White,
                     modifier = Modifier.testTag("iclean_docs_upload_fab")
                 )
@@ -261,14 +265,14 @@ fun IcleanEhsDocumentsScreen(
                 .padding(innerPadding)
                 .testTag("iclean_docs_list"),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 92.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // 1. Deep Emerald Gradient Hero Header
             item(key = "iclean_docs_hero") {
                 Surface(
                     shape = RoundedCornerShape(22.dp),
-                    shadowElevation = 4.dp,
-                    border = BorderStroke(1.dp, Color(0xFF10B981).copy(alpha = 0.35f)),
+                    shadowElevation = 0.dp,
+                    border = BorderStroke(1.dp, Color(0xFF0070D1).copy(alpha = 0.35f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -276,11 +280,11 @@ fun IcleanEhsDocumentsScreen(
                             .fillMaxWidth()
                             .background(HseHeroGradients.deepEmeraldHorizontal)
                             .padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
@@ -313,7 +317,7 @@ fun IcleanEhsDocumentsScreen(
                                 Text(
                                     text = stringResource(R.string.iclean_docs_subtitle),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFFD1FAE5)
+                                    color = Color(0xFFE6F2FC)
                                 )
                             }
                         }
@@ -338,7 +342,7 @@ fun IcleanEhsDocumentsScreen(
                             HeroDocStatPill(
                                 label = "Excel",
                                 count = excelCount,
-                                accentColor = Color(0xFF6EE7B7),
+                                accentColor = Color(0xFF7ED900),
                                 modifier = Modifier.weight(1f)
                             )
                             HeroDocStatPill(
@@ -379,23 +383,23 @@ fun IcleanEhsDocumentsScreen(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(14.dp),
-                            color = Color(0xFFECFDF5),
-                            border = BorderStroke(1.dp, Color(0xFF10B981).copy(alpha = 0.45f)),
+                            color = Color(0xFFE6F2FC),
+                            border = BorderStroke(1.dp, Color(0xFF0070D1).copy(alpha = 0.45f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.padding(14.dp),
+                                modifier = Modifier.padding(11.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
                                     text = uiState.uploadProgressText ?: "Uploading document to team workspace…",
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF065F46)
+                                    color = Color(0xFF032340)
                                 )
                                 LinearProgressIndicator(
                                     modifier = Modifier.fillMaxWidth(),
-                                    color = Color(0xFF059669)
+                                    color = Color(0xFF0070D1)
                                 )
                             }
                         }
@@ -537,7 +541,7 @@ fun IcleanEhsDocumentsScreen(
                                     Icon(
                                         imageVector = Icons.Filled.Add,
                                         contentDescription = "Add category",
-                                        tint = Color(0xFF065F46),
+                                        tint = Color(0xFF032340),
                                         modifier = Modifier.size(16.dp)
                                     )
                                 },
@@ -545,12 +549,12 @@ fun IcleanEhsDocumentsScreen(
                                     Text(
                                         text = "+ Category",
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF065F46)
+                                        color = Color(0xFF032340)
                                     )
                                 },
-                                border = BorderStroke(1.dp, Color(0xFF059669).copy(alpha = 0.55f)),
+                                border = BorderStroke(1.dp, Color(0xFF0070D1).copy(alpha = 0.55f)),
                                 colors = FilterChipDefaults.filterChipColors(
-                                    containerColor = Color(0xFFECFDF5)
+                                    containerColor = Color(0xFFE6F2FC)
                                 ),
                                 modifier = Modifier.testTag("iclean_add_category_chip")
                             )
@@ -590,7 +594,7 @@ fun IcleanEhsDocumentsScreen(
                                     }
                                 } else null,
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Color(0xFF065F46),
+                                    selectedContainerColor = Color(0xFF032340),
                                     selectedLabelColor = Color.White,
                                     selectedTrailingIconColor = Color.White
                                 ),
@@ -629,7 +633,7 @@ fun IcleanEhsDocumentsScreen(
                                 Icon(
                                     imageVector = Icons.Filled.Tag,
                                     contentDescription = "Filter by tags",
-                                    tint = Color(0xFF065F46),
+                                    tint = Color(0xFF032340),
                                     modifier = Modifier.size(15.dp)
                                 )
                                 Text(
@@ -640,7 +644,7 @@ fun IcleanEhsDocumentsScreen(
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF065F46)
+                                    color = Color(0xFF032340)
                                 )
                             }
                             if (selectedTags.isNotEmpty()) {
@@ -674,7 +678,7 @@ fun IcleanEhsDocumentsScreen(
                                         )
                                     },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = Color(0xFF065F46),
+                                        selectedContainerColor = Color(0xFF032340),
                                         selectedLabelColor = Color.White,
                                         containerColor = if (count > 0) Color(0xFFF0FDF4) else MaterialTheme.colorScheme.surface
                                     ),
@@ -692,8 +696,8 @@ fun IcleanEhsDocumentsScreen(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFFECFDF5),
-                            border = BorderStroke(1.dp, Color(0xFF10B981).copy(alpha = 0.4f)),
+                            color = Color(0xFFE6F2FC),
+                            border = BorderStroke(1.dp, Color(0xFF0070D1).copy(alpha = 0.4f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -707,7 +711,7 @@ fun IcleanEhsDocumentsScreen(
                                     text = "Showing ${filteredDocs.size} of ${documents.size} documents",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF065F46)
+                                    color = Color(0xFF032340)
                                 )
                                 TextButton(
                                     onClick = clearAllFilters,
@@ -718,7 +722,7 @@ fun IcleanEhsDocumentsScreen(
                                         text = "Clear Filters",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = Color(0xFF065F46)
+                                        color = Color(0xFF032340)
                                     )
                                 }
                             }
@@ -745,14 +749,14 @@ fun IcleanEhsDocumentsScreen(
                         ) {
                             Surface(
                                 shape = CircleShape,
-                                color = Color(0xFFECFDF5),
+                                color = Color(0xFFE6F2FC),
                                 modifier = Modifier.size(64.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.Filled.UploadFile,
                                         contentDescription = null,
-                                        tint = Color(0xFF059669),
+                                        tint = Color(0xFF0070D1),
                                         modifier = Modifier.size(32.dp)
                                     )
                                 }
@@ -779,7 +783,7 @@ fun IcleanEhsDocumentsScreen(
                                 Spacer(Modifier.height(4.dp))
                                 Button(
                                     onClick = { showUploadDialog = true },
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF065F46)),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF032340)),
                                     modifier = Modifier.testTag("iclean_docs_empty_upload_btn")
                                 ) {
                                     Icon(Icons.Filled.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -1019,7 +1023,7 @@ private fun IcleanDocumentCard(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, vis.accent.copy(alpha = 0.24f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = !isBusy, onClick = onOpen)
@@ -1028,12 +1032,12 @@ private fun IcleanDocumentCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(11.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
@@ -1132,10 +1136,10 @@ private fun IcleanDocumentCard(
                         val active = selectedTags.any { it.equals(tag, ignoreCase = true) }
                         Surface(
                             shape = RoundedCornerShape(999.dp),
-                            color = if (active) Color(0xFF065F46) else Color(0xFFECFDF5),
+                            color = if (active) Color(0xFF032340) else Color(0xFFE6F2FC),
                             border = BorderStroke(
                                 1.dp,
-                                if (active) Color(0xFF065F46) else Color(0xFF10B981).copy(alpha = 0.4f)
+                                if (active) Color(0xFF032340) else Color(0xFF0070D1).copy(alpha = 0.4f)
                             ),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(999.dp))
@@ -1146,7 +1150,7 @@ private fun IcleanDocumentCard(
                                 text = "#$tag",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (active) Color.White else Color(0xFF065F46),
+                                color = if (active) Color.White else Color(0xFF032340),
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
                         }
@@ -1297,7 +1301,7 @@ private fun IcleanDocumentUploadDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
                     text = "Allowed formats ONLY: PDF, Excel (.xls/.xlsx), Images (.jpg/.png/.webp), and Word (.docx) up to 8 MB. Visible live to all logged-in teammates.",
@@ -1389,7 +1393,7 @@ private fun IcleanDocumentUploadDialog(
                     onUpload(uri, title.trim(), selectedCategory, notes.trim(), selectedTags)
                 },
                 enabled = !isUploading,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF065F46)),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF032340)),
                 modifier = Modifier.testTag("iclean_upload_submit_button")
             ) {
                 if (isUploading) {
@@ -1461,7 +1465,7 @@ private fun CategorySelectorSection(
                     onClick = { if (enabled) onSelectCategory(customCat.name) },
                     label = { Text(customCat.name, style = MaterialTheme.typography.labelSmall) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Color(0xFF065F46),
+                        selectedContainerColor = Color(0xFF032340),
                         selectedLabelColor = Color.White
                     )
                 )
@@ -1536,7 +1540,7 @@ private fun TagSelectorSection(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFF065F46),
+                            selectedContainerColor = Color(0xFF032340),
                             selectedLabelColor = Color.White,
                             selectedTrailingIconColor = Color.White
                         )
@@ -1590,7 +1594,7 @@ private fun TagSelectorSection(
                     onClick = { if (enabled) toggleTag(preset) },
                     label = { Text("#$preset", style = MaterialTheme.typography.labelSmall) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Color(0xFF065F46),
+                        selectedContainerColor = Color(0xFF032340),
                         selectedLabelColor = Color.White
                     )
                 )
@@ -1628,7 +1632,7 @@ private fun IcleanDocumentRenameDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
                     text = "File: ${doc.fileName}",
@@ -1683,7 +1687,7 @@ private fun IcleanDocumentRenameDialog(
                     onSave(title.trim(), selectedCategory, notes.trim(), selectedTags)
                 },
                 enabled = !isBusy,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF065F46)),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF032340)),
                 modifier = Modifier.testTag("iclean_rename_doc_save_button")
             ) {
                 Text("Save Changes", fontWeight = FontWeight.Bold)
@@ -1759,7 +1763,7 @@ private fun AddOrRenameCategoryDialog(
                     onConfirm(name.trim())
                 },
                 enabled = !isBusy,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF065F46)),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF032340)),
                 modifier = Modifier.testTag("iclean_category_confirm_button")
             ) {
                 Text(confirmLabel, fontWeight = FontWeight.Bold)
@@ -1780,9 +1784,16 @@ private fun IcleanImagePreviewDialog(
     onShare: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val bitmap = remember(file.absolutePath) {
-        runCatching { BitmapFactory.decodeFile(file.absolutePath) }.getOrNull()
+    val decodeState by produceState<Pair<Boolean, Bitmap?>>(
+        initialValue = false to null,
+        key1 = file.absolutePath
+    ) {
+        value = true to withContext(Dispatchers.IO) {
+            PhotoProcessor.decodeFileSampled(file.absolutePath, maxDimension = 1600)
+        }
     }
+    val isDecoded = decodeState.first
+    val bitmap = decodeState.second
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -1791,7 +1802,7 @@ private fun IcleanImagePreviewDialog(
         Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
+                .padding(12.dp),
             shape = RoundedCornerShape(22.dp),
             color = Color(0xFF0B131E)
         ) {
@@ -1800,7 +1811,7 @@ private fun IcleanImagePreviewDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(HseHeroGradients.deepEmeraldHorizontal)
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -1816,7 +1827,7 @@ private fun IcleanImagePreviewDialog(
                         Text(
                             text = "${doc.fileName} · ${doc.formattedSize}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFFD1FAE5),
+                            color = Color(0xFFE6F2FC),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -1836,19 +1847,25 @@ private fun IcleanImagePreviewDialog(
                         .padding(12.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (bitmap != null) {
-                        Image(
-                            bitmap = bitmap.asImageBitmap(),
-                            contentDescription = doc.title,
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    } else {
-                        Text(
-                            text = "Unable to decode preview image. Tap Share to open in your Gallery app.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White
-                        )
+                    when {
+                        !isDecoded -> {
+                            CircularProgressIndicator(color = Color(0xFF7ED900))
+                        }
+                        bitmap != null -> {
+                            Image(
+                                bitmap = bitmap.asImageBitmap(),
+                                contentDescription = doc.title,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                        else -> {
+                            Text(
+                                text = "Unable to decode preview image. Tap Share to open in your Gallery app.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.White
+                            )
+                        }
                     }
                 }
             }

@@ -367,7 +367,7 @@ fun SafetyLibraryScreen(
             if (selectedTab == 4) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     item {
@@ -379,9 +379,9 @@ fun SafetyLibraryScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(14.dp),
+                                    .padding(11.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.MenuBook,
@@ -530,8 +530,8 @@ private fun SafetyLibraryItemCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(11.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.Top
         ) {
             SafetyCategoryEmblemBadge(category = item.category, size = 46.dp)
@@ -620,7 +620,7 @@ private fun HandbookPageCard(page: HandbookPage) {
         border = BorderStroke(1.dp, colors.cardBorder)
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(11.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(
@@ -676,11 +676,11 @@ private fun SafetyLibraryDetailSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 SafetyCategoryEmblemBadge(category = item.category, size = 50.dp)
@@ -716,7 +716,7 @@ private fun SafetyLibraryDetailSheet(
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.wipAmber,
-                        modifier = Modifier.padding(14.dp)
+                        modifier = Modifier.padding(11.dp)
                     )
                 }
             }
@@ -733,7 +733,7 @@ private fun SafetyLibraryDetailSheet(
                     shape = MaterialTheme.shapes.medium,
                     colors = CardDefaults.cardColors(containerColor = colors.closedGreenSoft)
                 ) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = item.details.glossaryAbbreviation,
                             style = MaterialTheme.typography.titleMedium,
@@ -1027,7 +1027,7 @@ private fun SafetyLibraryAdminEditorDialog(
         Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
+                .padding(12.dp),
             shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.background
         ) {
@@ -1037,7 +1037,7 @@ private fun SafetyLibraryAdminEditorDialog(
                     .imePadding()
                     .verticalScroll(rememberScrollState())
                     .padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),

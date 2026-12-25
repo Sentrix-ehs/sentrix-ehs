@@ -140,14 +140,14 @@ fun TataQrCodesTabContent(
         modifier = modifier
             .fillMaxSize()
             .testTag("tata_qr_codes_list"),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         // Spotlight Header Banner with + Add QR Code button
         item(key = "tata_qr_header") {
             Surface(
                 shape = RoundedCornerShape(18.dp),
-                shadowElevation = 3.dp,
+                shadowElevation = 0.dp,
                 color = Color.Transparent,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -157,12 +157,12 @@ fun TataQrCodesTabContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(HseHeroGradients.deepEmeraldHorizontal)
-                        .padding(16.dp),
+                        .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
@@ -279,7 +279,7 @@ fun TataQrCodesTabContent(
                         .testTag("tata_qr_card_${item.id}")
                 ) {
                     Column(
-                        modifier = Modifier.padding(14.dp),
+                        modifier = Modifier.padding(11.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Row(
@@ -711,7 +711,7 @@ private fun TataQrPreviewDialog(
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),

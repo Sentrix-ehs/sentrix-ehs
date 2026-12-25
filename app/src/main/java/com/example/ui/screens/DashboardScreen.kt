@@ -79,9 +79,13 @@ import com.example.data.analytics.WeeklySafetyTrendAggregator
 import com.example.data.analytics.WeeklyTrendSourceData
 import com.example.data.cache.DashboardSnapshot
 import com.example.data.cache.DashboardSnapshotCache
+import com.example.data.network.OfflineSyncStatusTracker
 import com.example.data.network.rememberIsOnline
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material3.CircularProgressIndicator
 import com.example.data.certificates.CertificateDashboardSummary
 import com.example.data.certificates.CertificateDocument
 import com.example.data.dailyops.DailyManpowerRow
@@ -213,6 +217,13 @@ fun DashboardScreen(
     val context = LocalContext.current
     val isOnline by rememberIsOnline()
     val workspaceId = workspaceContext.workspaceId
+    val syncState by OfflineSyncStatusTracker.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(workspaceId) {
+        if (workspaceId.isNotBlank()) {
+            OfflineSyncStatusTracker.startTracking(context, workspaceId)
+        }
+    }
 
     val cachedSnapshot = remember(workspaceId) {
         DashboardSnapshotCache.read(context, workspaceId)
@@ -449,7 +460,7 @@ fun DashboardScreen(
                             )
                             Text(
                                 text = dynamicSubline,
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                                 color = if (selected) colors.emeraldAccent else MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -476,18 +487,18 @@ fun DashboardScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .testTag("dashboard_list"),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    contentPadding = PaddingValues(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     // 1. Compact Site Hero Banner + Interactive Daily PPE Check Chip
                     item(key = "hero_banner", contentType = "hero_banner") {
                         Card(
-                            shape = RoundedCornerShape(20.dp),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-                            border = BorderStroke(1.dp, colors.emeraldAccent.copy(alpha = 0.35f)),
+                            shape = RoundedCornerShape(14.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                            border = BorderStroke(1.dp, colors.emeraldAccent.copy(alpha = 0.4f)),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(126.dp)
+                                .height(104.dp)
                         ) {
                             Box(modifier = Modifier.fillMaxSize()) {
                                 Image(
@@ -504,12 +515,12 @@ fun DashboardScreen(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .padding(14.dp),
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
                                     verticalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         CompanyLogoBadge(
                                             companyName = workspaceContext.workspace.companyName,
@@ -573,10 +584,10 @@ fun DashboardScreen(
 
                                         Surface(
                                             shape = RoundedCornerShape(20.dp),
-                                            color = if (ppeConfirmedToday) Color(0xFF10B981).copy(alpha = 0.30f) else Color(0xFFF59E0B),
+                                            color = if (ppeConfirmedToday) Color(0xFF49A800).copy(alpha = 0.85f) else Color(0xFFF59E0B),
                                             border = BorderStroke(
                                                 1.dp,
-                                                if (ppeConfirmedToday) Color(0xFF6EE7B7) else Color.White.copy(alpha = 0.45f)
+                                                if (ppeConfirmedToday) Color(0xFF7ED900) else Color.White.copy(alpha = 0.45f)
                                             ),
                                             modifier = Modifier
                                                 .clickable { onOpenDailyPpeCheck() }
@@ -629,6 +640,96 @@ fun DashboardScreen(
                         }
                     }
 
+                    // 1a. Compact Offline Sync Queue & Retry Status Strip
+                    if (!isOnline || syncState.pendingWritesCount > 0 || !syncState.lastRetryMessage.isNullOrBlank()) {
+                        item(key = "offline_sync_strip", contentType = "offline_sync_strip") {
+                            val isQueued = syncState.pendingWritesCount > 0
+                            val stripBg = when {
+                                !isOnline -> Color(0xFFFFFBEB)
+                                isQueued -> colors.emeraldSoft
+                                else -> Color(0xFFECF8DF)
+                            }
+                            val stripBorder = when {
+                                !isOnline -> Color(0xFFF59E0B).copy(alpha = 0.55f)
+                                isQueued -> colors.emeraldAccent.copy(alpha = 0.45f)
+                                else -> Color(0xFF49A800).copy(alpha = 0.45f)
+                            }
+                            val stripFg = when {
+                                !isOnline -> Color(0xFF92400E)
+                                isQueued -> colors.emeraldHeader
+                                else -> Color(0xFF2F7500)
+                            }
+                            val statusText = when {
+                                !isOnline && isQueued -> "${syncState.pendingWritesCount} change${if (syncState.pendingWritesCount == 1) "" else "s"} queued offline · Auto-sync when connected"
+                                !isOnline -> "Offline mode · Entries save locally and sync automatically"
+                                syncState.isRetrying -> "Syncing ${syncState.pendingWritesCount.coerceAtLeast(1)} queued change${if (syncState.pendingWritesCount == 1) "" else "s"}…"
+                                isQueued -> "${syncState.pendingWritesCount} change${if (syncState.pendingWritesCount == 1) "" else "s"} waiting to sync"
+                                else -> syncState.lastRetryMessage ?: "All changes synced"
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = stripBg,
+                                border = BorderStroke(1.dp, stripBorder),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("offline_sync_status_strip")
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    if (syncState.isRetrying) {
+                                        CircularProgressIndicator(
+                                            color = stripFg,
+                                            strokeWidth = 2.dp,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = if (!isOnline) Icons.Filled.CloudOff else if (isQueued) Icons.Filled.Sync else Icons.Filled.CheckCircle,
+                                            contentDescription = "Offline sync status",
+                                            tint = stripFg,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                    Text(
+                                        text = statusText,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = stripFg,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    if (isQueued || !isOnline) {
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = stripFg.copy(alpha = 0.12f),
+                                            modifier = Modifier
+                                                .clickable(enabled = !syncState.isRetrying) {
+                                                    OfflineSyncStatusTracker.retrySyncNow(context)
+                                                }
+                                                .testTag("offline_sync_retry_button")
+                                        ) {
+                                            Text(
+                                                text = if (isOnline) "Sync Now" else "Retry",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = stripFg,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                            )
+                                        }
+                                    } else {
+                                        TextButton(
+                                            onClick = { OfflineSyncStatusTracker.clearRetryMessage() }
+                                        ) {
+                                            Text("OK", style = MaterialTheme.typography.labelSmall, color = stripFg, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     // 1b. Live Overdue Observations & Expiring Certificate Alerts Strip
                     if (executiveSnapshot.hasAnyAlert) {
                         item(key = "compliance_alerts_strip", contentType = "compliance_alerts_strip") {
@@ -644,7 +745,7 @@ fun DashboardScreen(
 
                     // 2. 2x2 Live Site Pulse Executive KPI Grid with Compact Trend Sparklines
                     item(key = "kpi_grid", contentType = "kpi_grid") {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             SectionHeader(
                                 title = "Live Site Pulse",
                                 subtitle = when {
@@ -655,7 +756,7 @@ fun DashboardScreen(
                             )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 DashboardKpiCard(
                                     title = "Open Observations",
@@ -691,7 +792,7 @@ fun DashboardScreen(
                             }
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 DashboardKpiCard(
                                     title = "Cert Compliance",
@@ -861,7 +962,7 @@ fun DashboardScreen(
                         }
                     }
 
-                    item { Spacer(Modifier.height(24.dp)) }
+                    item { Spacer(Modifier.height(14.dp)) }
                 }
             }
 
@@ -869,8 +970,8 @@ fun DashboardScreen(
                 val rows = remember(dailyOpsTiles) { dailyOpsTiles.chunked(2) }
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    contentPadding = PaddingValues(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     item {
                         SectionHeader(
@@ -881,7 +982,7 @@ fun DashboardScreen(
                     items(rows, key = { it.first().route.name }) { pair ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             pair.forEach { tile ->
                                 ModuleNavigationCard(
@@ -900,8 +1001,8 @@ fun DashboardScreen(
                 val rows = remember(permitsAndSafetyTiles) { permitsAndSafetyTiles.chunked(2) }
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    contentPadding = PaddingValues(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     item {
                         SectionHeader(
@@ -912,7 +1013,7 @@ fun DashboardScreen(
                     items(rows, key = { it.first().route.name }) { pair ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             pair.forEach { tile ->
                                 ModuleNavigationCard(
@@ -930,19 +1031,19 @@ fun DashboardScreen(
             HomeCategoryTab.DOCS_TEAM -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    contentPadding = PaddingValues(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     // Highlighted ICLEAN EHS DOCUMENTS Team Hub Banner Card
                     item(key = "iclean_docs_spotlight") {
                         Surface(
-                            shape = RoundedCornerShape(18.dp),
-                            shadowElevation = 3.dp,
-                            border = BorderStroke(1.5.dp, Color(0xFFF59E0B).copy(alpha = 0.65f)),
+                            shape = RoundedCornerShape(12.dp),
+                            shadowElevation = 0.dp,
+                            border = BorderStroke(1.dp, Color(0xFF7ED900).copy(alpha = 0.65f)),
                             color = Color.Transparent,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(18.dp))
+                                .clip(RoundedCornerShape(12.dp))
                                 .clickable { onNavigate(SentinelRoute.ICLEAN_EHS_DOCUMENTS) }
                                 .testTag("dashboard_iclean_docs_card")
                         ) {
@@ -950,25 +1051,25 @@ fun DashboardScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .background(HseHeroGradients.sidebarHighlightCard)
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Surface(
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = RoundedCornerShape(10.dp),
                                     color = Color.White.copy(alpha = 0.16f),
-                                    modifier = Modifier.size(44.dp)
+                                    modifier = Modifier.size(38.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             imageVector = Icons.Filled.FolderShared,
                                             contentDescription = "ICLEAN EHS DOCUMENTS",
-                                            tint = Color(0xFFFBBF24),
-                                            modifier = Modifier.size(24.dp)
+                                            tint = Color(0xFF7ED900),
+                                            modifier = Modifier.size(21.dp)
                                         )
                                     }
                                 }
-                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -983,13 +1084,13 @@ fun DashboardScreen(
                                         )
                                         Surface(
                                             shape = RoundedCornerShape(6.dp),
-                                            color = Color(0xFFF59E0B)
+                                            color = Color(0xFF7ED900)
                                         ) {
                                             Text(
                                                 text = if (icleanDocsCount > 0) "$icleanDocsCount LIVE" else "TEAM",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.ExtraBold,
-                                                color = Color(0xFF042F2E),
+                                                color = Color(0xFF032340),
                                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
                                             )
                                         }
@@ -1005,14 +1106,14 @@ fun DashboardScreen(
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                                     contentDescription = "Open ICLEAN EHS DOCUMENTS",
-                                    tint = Color(0xFFFBBF24)
+                                    tint = Color(0xFF7ED900)
                                 )
                             }
                         }
                     }
 
                     item(key = "docs_cards") {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             SectionHeader("Documents, Contacts & Site Tools")
 
                             QuickDirectoryCard(
@@ -1112,14 +1213,14 @@ private fun QuickDirectoryCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(42.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .size(38.dp)
+                    .clip(RoundedCornerShape(9.dp))
                     .background(iconBg),
                 contentAlignment = Alignment.Center
             ) {
@@ -1169,17 +1270,17 @@ private fun DashboardKpiCard(
     val colors = SentinelColors.current
     Card(
         modifier = modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = MaterialTheme.shapes.large,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(
-            width = if (showRiskDot) 1.3.dp else 1.dp,
-            color = if (showRiskDot) accent.copy(alpha = 0.45f) else colors.cardBorder
+            width = if (showRiskDot) 1.25.dp else 1.dp,
+            color = if (showRiskDot) accent.copy(alpha = 0.5f) else colors.cardBorder
         )
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            modifier = Modifier.padding(horizontal = 11.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1246,8 +1347,8 @@ private fun ModuleNavigationCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(11.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

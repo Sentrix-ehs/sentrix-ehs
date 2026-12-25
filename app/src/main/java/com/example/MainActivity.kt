@@ -231,6 +231,7 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         EhsThemeController.initAndRotateOnLaunch(this)
         EhsNotificationHelper.ensureChannel(this)
+        com.example.data.pdf.SentrixPdfBranding.initContext(this)
         ShiftReminderManager.cancelAllReminders(this)
         EhsAlarmController.initialize(this)
         LauncherShortcutManager.registerDynamicShortcuts(this)
@@ -312,6 +313,7 @@ private fun SentinelSafeRoot(
         is AuthUiState.SignedIn -> {
             val user = state.user
             val performSignOut: () -> Unit = {
+                com.example.data.network.OfflineSyncStatusTracker.stopTracking()
                 scope.launch { authManager.signOut() }
             }
             val displayName = user.displayName?.takeIf { it.isNotBlank() }
@@ -1039,22 +1041,29 @@ private fun SentinelSafeWorkspaceShell(
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
                     ) {
-                        // Deep Emerald Gradient Site Drawer Header
+                        // SENTRIX Navy-to-Electric-Blue Site Drawer Header
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(HseHeroGradients.deepEmeraldVertical)
-                                .padding(horizontal = 18.dp, vertical = 20.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(7.dp)
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                com.example.ui.components.SentinelBrandEmblem(size = 20.dp)
+                                com.example.ui.components.SentrixBrandWordmark(fontSize = 14.sp, darkBackground = true)
+                            }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 CompanyLogoBadge(
                                     companyName = workspaceContext.workspace.companyName,
                                     logoBase64 = workspaceContext.workspace.logoBase64,
-                                    size = 44.dp
+                                    size = 38.dp
                                 )
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
@@ -1115,7 +1124,7 @@ private fun SentinelSafeWorkspaceShell(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                                        .padding(horizontal = 10.dp, vertical = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
@@ -1142,14 +1151,14 @@ private fun SentinelSafeWorkspaceShell(
                                     Text(
                                         text = "Theme",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Color.White.copy(alpha = 0.9f),
+                                        color = Color.White.copy(alpha = 0.92f),
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
                             }
                         }
 
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(6.dp))
 
                         // Sidebar Quick Search across EHS Modules (scoped locally so typing never recomposes active screens)
                         var drawerSearchQuery by remember { mutableStateOf("") }
@@ -1175,14 +1184,14 @@ private fun SentinelSafeWorkspaceShell(
                                     }
                                 }
                             },
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(10.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 14.dp)
+                                .padding(horizontal = 12.dp)
                                 .testTag("drawer_search_input")
                         )
 
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(6.dp))
 
                         val q = drawerSearchQuery.trim().lowercase()
 
@@ -1193,17 +1202,17 @@ private fun SentinelSafeWorkspaceShell(
                         if (matchesIcleanDocs) {
                             val isIcleanSelected = currentRoute == SentinelRoute.ICLEAN_EHS_DOCUMENTS
                             Surface(
-                                shape = RoundedCornerShape(16.dp),
-                                shadowElevation = if (isIcleanSelected) 6.dp else 3.dp,
+                                shape = RoundedCornerShape(12.dp),
+                                shadowElevation = 0.dp,
                                 border = BorderStroke(
-                                    width = if (isIcleanSelected) 2.dp else 1.2.dp,
-                                    color = if (isIcleanSelected) Color(0xFFFBBF24) else Color(0xFFF59E0B).copy(alpha = 0.65f)
+                                    width = if (isIcleanSelected) 1.6.dp else 1.dp,
+                                    color = if (isIcleanSelected) Color(0xFF7ED900) else Color(0xFF0070D1).copy(alpha = 0.55f)
                                 ),
                                 color = Color.Transparent,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 4.dp)
-                                    .clip(RoundedCornerShape(16.dp))
+                                    .padding(horizontal = 12.dp, vertical = 2.dp)
+                                    .clip(RoundedCornerShape(12.dp))
                                     .clickable { navigateTo(SentinelRoute.ICLEAN_EHS_DOCUMENTS) }
                                     .testTag("drawer_iclean_ehs_documents")
                             ) {
@@ -1211,21 +1220,21 @@ private fun SentinelSafeWorkspaceShell(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .background(HseHeroGradients.sidebarHighlightCard)
-                                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                                        .padding(horizontal = 10.dp, vertical = 9.dp),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Surface(
-                                        shape = RoundedCornerShape(10.dp),
+                                        shape = RoundedCornerShape(8.dp),
                                         color = Color.White.copy(alpha = 0.16f),
-                                        modifier = Modifier.size(36.dp)
+                                        modifier = Modifier.size(32.dp)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Icon(
                                                 imageVector = Icons.Filled.FolderShared,
                                                 contentDescription = "ICLEAN EHS DOCUMENTS",
-                                                tint = Color(0xFFFBBF24),
-                                                modifier = Modifier.size(20.dp)
+                                                tint = Color(0xFF7ED900),
+                                                modifier = Modifier.size(18.dp)
                                             )
                                         }
                                     }
@@ -1241,26 +1250,26 @@ private fun SentinelSafeWorkspaceShell(
                                         Text(
                                             text = "PDF · Excel · Images · DOCX",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = Color(0xFFA7F3D0),
+                                            color = Color.White.copy(alpha = 0.88f),
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                     Surface(
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = Color(0xFFF59E0B)
+                                        shape = RoundedCornerShape(6.dp),
+                                        color = Color(0xFF7ED900)
                                     ) {
                                         Text(
                                             text = if (icleanDocs.isNotEmpty()) "${icleanDocs.size}" else "TEAM",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = Color(0xFF042F2E),
-                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                            color = Color(0xFF032340),
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                         )
                                     }
                                 }
                             }
-                            Spacer(Modifier.height(4.dp))
+                            Spacer(Modifier.height(2.dp))
                         }
 
                         // Highlighted Sidebar Card: EHS Team Contacts (Synced Roster + WhatsApp & Call)
@@ -1272,23 +1281,23 @@ private fun SentinelSafeWorkspaceShell(
                         if (matchesTeamContacts) {
                             val isContactsSelected = currentRoute == SentinelRoute.EHS_TEAM_CONTACTS
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(10.dp),
                                 color = if (isContactsSelected) colors.emeraldSoft else MaterialTheme.colorScheme.surface,
                                 border = BorderStroke(
-                                    width = if (isContactsSelected) 1.8.dp else 1.dp,
-                                    color = if (isContactsSelected) colors.emeraldHeader else colors.emeraldHeader.copy(alpha = 0.35f)
+                                    width = if (isContactsSelected) 1.5.dp else 1.dp,
+                                    color = if (isContactsSelected) colors.emeraldHeader else colors.cardBorder
                                 ),
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 3.dp)
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .padding(horizontal = 12.dp, vertical = 2.dp)
+                                    .clip(RoundedCornerShape(10.dp))
                                     .clickable { navigateTo(SentinelRoute.EHS_TEAM_CONTACTS) }
                                     .testTag("drawer_ehs_team_contacts")
                             ) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
@@ -1394,12 +1403,13 @@ private fun SentinelSafeWorkspaceShell(
                                 icon = { Icon(icon, contentDescription = null) },
                                 badge = badge?.let { { Text(it, fontWeight = FontWeight.Bold) } },
                                 modifier = Modifier
-                                    .padding(NavigationDrawerItemDefaults.ItemPadding)
+                                    .height(48.dp)
+                                    .padding(horizontal = 10.dp)
                                     .testTag("drawer_${route.name.lowercase()}")
                             )
                         }
 
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
                         if (workspaceContext.isManager || workspaceViewModel.isSuperAdmin) {
                             NavigationDrawerItem(
@@ -1411,12 +1421,13 @@ private fun SentinelSafeWorkspaceShell(
                                     { Text("$it", color = colors.wipAmber, fontWeight = FontWeight.Bold) }
                                 },
                                 modifier = Modifier
-                                    .padding(NavigationDrawerItemDefaults.ItemPadding)
+                                    .height(48.dp)
+                                    .padding(horizontal = 10.dp)
                                     .testTag("drawer_team_console")
                             )
                         }
 
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
                         NavigationDrawerItem(
                             label = { Text("Switch Company / Site") },
@@ -1465,12 +1476,13 @@ private fun SentinelSafeWorkspaceShell(
                                 onClick = { navigateTo(SentinelRoute.AUDIT_AND_RECOVERY) },
                                 icon = { Icon(Icons.Filled.History, contentDescription = null) },
                                 modifier = Modifier
-                                    .padding(NavigationDrawerItemDefaults.ItemPadding)
+                                    .height(48.dp)
+                                    .padding(horizontal = 10.dp)
                                     .testTag("drawer_audit_and_recovery")
                             )
                         }
 
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
                         NavigationDrawerItem(
                             label = { Text("Site Profile & Security") },
@@ -1478,7 +1490,8 @@ private fun SentinelSafeWorkspaceShell(
                             onClick = { navigateTo(SentinelRoute.SITE_PROFILE) },
                             icon = { Icon(Icons.Filled.Business, contentDescription = null) },
                             modifier = Modifier
-                                .padding(NavigationDrawerItemDefaults.ItemPadding)
+                                .height(48.dp)
+                                .padding(horizontal = 10.dp)
                                 .testTag("drawer_site_profile")
                         )
 
@@ -1491,11 +1504,12 @@ private fun SentinelSafeWorkspaceShell(
                             },
                             icon = { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null) },
                             modifier = Modifier
-                                .padding(NavigationDrawerItemDefaults.ItemPadding)
+                                .height(48.dp)
+                                .padding(horizontal = 10.dp)
                                 .testTag("drawer_sign_out")
                         )
 
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(10.dp))
                     }
                 }
             }

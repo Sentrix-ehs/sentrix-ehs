@@ -27,11 +27,11 @@ enum class XlsxStyle(val id: Int) {
     DATA_CENTER(8),            // Standard centered bordered data cell (#FFFFFF, 10pt, wrap)
     DATA_LEFT(9),              // Standard left-aligned bordered data cell (#FFFFFF, 10pt, wrap)
     PHOTO_CELL(10),            // Photo cell with bottom-centered caption ("+N more", 9pt italic, thin black border)
-    TABLE_HEADER_EMERALD(11),  // Corporate Deep Emerald header (#044E39, 10pt bold white centered, thin black border)
-    SUBTITLE_SOFT_EMERALD(12), // Soft Emerald metadata bar (#E6F4EE, 10pt bold dark emerald centered, thin black border)
+    TABLE_HEADER_EMERALD(11),  // SENTRIX Deep Navy header (#032340, 10pt bold white centered, thin black border)
+    SUBTITLE_SOFT_EMERALD(12), // SENTRIX Ice Blue metadata bar (#E6F2FC, 10pt bold navy centered, thin black border)
     DATA_ZEBRA_CENTER(13),     // Subtle alternating row centered bordered cell (#F8FAFC)
     DATA_ZEBRA_LEFT(14),       // Subtle alternating row left-aligned bordered cell (#F8FAFC)
-    DATA_BOLD_CENTER(15)       // Highlighted total/cumulative cell (#E6F4EE, 10pt bold centered, thin black border)
+    DATA_BOLD_CENTER(15)       // Highlighted total/cumulative cell (#E6F2FC, 10pt bold centered, thin black border)
 }
 
 sealed class XlsxCellValue {
@@ -686,7 +686,7 @@ object StyledXlsxWriter {
     <font><b/><sz val="10"/><color rgb="FF000000"/><name val="Calibri"/></font>
     <font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
     <font><i/><sz val="9"/><color rgb="FF475569"/><name val="Calibri"/></font>
-    <font><b/><sz val="10"/><color rgb="FF044E39"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF032340"/><name val="Calibri"/></font>
   </fonts>
   <fills count="11">
     <fill><patternFill patternType="none"/></fill>
@@ -697,9 +697,9 @@ object StyledXlsxWriter {
     <fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
     <fill><patternFill patternType="solid"><fgColor rgb="FF00B050"/><bgColor indexed="64"/></patternFill></fill>
     <fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/><bgColor indexed="64"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFE6F4EE"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFE6F2FC"/><bgColor indexed="64"/></patternFill></fill>
     <fill><patternFill patternType="solid"><fgColor rgb="FFF8FAFC"/><bgColor indexed="64"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FF044E39"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF032340"/><bgColor indexed="64"/></patternFill></fill>
   </fills>
   <borders count="2">
     <border><left/><right/><top/><bottom/><diagonal/></border>

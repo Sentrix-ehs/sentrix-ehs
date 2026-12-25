@@ -28,9 +28,19 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AssignmentTurnedIn
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.ViewList
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.draw.clip
+import com.example.ui.components.formatIsoDateDisplay
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -93,14 +103,22 @@ fun PermitsModuleScreen(
     onBack: () -> Unit
 ) {
     var selectedTab by remember { mutableStateOf(PermitModuleType.TBT) }
+    var calendarViewMode by remember { mutableStateOf(false) }
     var activeFormModule by remember { mutableStateOf<PermitModuleType?>(null) }
     var editingRecordId by remember { mutableStateOf<String?>(null) }
     var showMergeScreen by remember { mutableStateOf(false) }
     var pendingDeleteRecord by remember { mutableStateOf<MergeablePermitRecord?>(null) }
+    val calendarSelectedKeys = remember { mutableStateListOf<String>() }
+    var showCalendarRenameDialog by remember { mutableStateOf(false) }
+    var calendarExportDateLabel by remember { mutableStateOf(todayIsoDate()) }
 
     val tbts by viewModel.tbts.collectAsStateWithLifecycle()
     val permits by viewModel.permits.collectAsStateWithLifecycle()
     val checklists by viewModel.checklists.collectAsStateWithLifecycle()
+    val isBusy by viewModel.isBusy.collectAsStateWithLifecycle()
+    val allMergeable = remember(tbts, permits, checklists) {
+        tbts.map { it.toMergeable() } + permits.map { it.toMergeable() } + checklists.map { it.toMergeable() }
+    }
 
     LaunchedEffect(actionRequest?.id) {
         val req = actionRequest ?: return@LaunchedEffect
@@ -148,39 +166,71 @@ fun PermitsModuleScreen(
 
             Box(modifier = Modifier.fillMaxSize()) {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    TabRow(
-                        selectedTabIndex = PermitModuleType.entries.indexOf(selectedTab),
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ) {
-                        PermitModuleType.entries.forEach { mod ->
-                            val count = when (mod) {
-                                PermitModuleType.TBT -> tbts.size
-                                PermitModuleType.PERMIT -> permits.size
-                                PermitModuleType.CHECKLIST -> checklists.size
-                            }
-                            Tab(
-                                selected = selectedTab == mod,
-                                onClick = { selectedTab = mod },
-                                text = { Text("${mod.tabLabel} ($count)", fontWeight = FontWeight.SemiBold) }
-                            )
-                        }
-                    }
-
+                    // Compact View Switcher: List Tabs vs Calendar / Date View
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(selectedTab.displayTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = colors.mutedSurface,
+                            border = BorderStroke(1.dp, colors.cardBorder),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Row(modifier = Modifier.padding(2.dp)) {
+                                listOf(
+                                    Triple(false, Icons.Filled.ViewList, "List Tabs"),
+                                    Triple(true, Icons.Filled.CalendarMonth, "Calendar")
+                                ).forEach { (isCal, icon, label) ->
+                                    val active = calendarViewMode == isCal
+                                    Surface(
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = if (active) colors.emeraldHeader else Color.Transparent,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .heightIn(min = 48.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .clickable { calendarViewMode = isCal }
+                                            .testTag(if (isCal) "permits_mode_calendar" else "permits_mode_list")
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.Center,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = icon,
+                                                contentDescription = label,
+                                                tint = if (active) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Spacer(Modifier.width(5.dp))
+                                            Text(
+                                                text = label,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (active) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
                         OutlinedButton(
                             onClick = { showMergeScreen = true },
-                            modifier = Modifier.testTag("open_pdf_merger_button")
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("open_pdf_merger_button")
                         ) {
-                            Icon(Icons.Filled.PictureAsPdf, contentDescription = "Merge PDF", modifier = Modifier.size(18.dp), tint = colors.safetyOrange)
-                            Spacer(Modifier.width(6.dp))
-                            Text("PDF Merger")
+                            Icon(Icons.Filled.PictureAsPdf, contentDescription = "Merge PDF", modifier = Modifier.size(16.dp), tint = colors.emeraldAccent)
+                            Spacer(Modifier.width(4.dp))
+                            Text("PDF Pack", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                         }
                     }
 
@@ -190,100 +240,170 @@ fun PermitsModuleScreen(
                             color = colors.emeraldSoft,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 4.dp)
+                                .padding(horizontal = 12.dp, vertical = 2.dp)
                         ) {
-                            Text(statusMsg, color = colors.emeraldHeader, modifier = Modifier.padding(10.dp), style = MaterialTheme.typography.bodySmall)
+                            Text(statusMsg, color = colors.emeraldHeader, modifier = Modifier.padding(8.dp), style = MaterialTheme.typography.bodySmall)
                         }
                     }
 
-                    val mergeableList: List<MergeablePermitRecord> = when (selectedTab) {
-                        PermitModuleType.TBT -> tbts.map { it.toMergeable() }
-                        PermitModuleType.PERMIT -> permits.map { it.toMergeable() }
-                        PermitModuleType.CHECKLIST -> checklists.map { it.toMergeable() }
-                    }
-
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        if (mergeableList.isEmpty()) {
-                            item {
-                                EmptyModuleState(
-                                    icon = Icons.Filled.AssignmentTurnedIn,
-                                    title = "No ${selectedTab.displayTitle} records yet",
-                                    subtitle = "Tap + to upload signed sheets and up to 10 photos."
+                    if (calendarViewMode) {
+                        PermitCalendarDateView(
+                            allRecords = allMergeable,
+                            selectedExportKeys = calendarSelectedKeys,
+                            currentUid = workspaceContext.currentMember.effectiveUid,
+                            isManager = workspaceContext.isManager,
+                            isBusy = isBusy,
+                            onEditRecord = { rec ->
+                                editingRecordId = rec.id
+                                activeFormModule = rec.module
+                            },
+                            onDeleteRecord = { rec -> pendingDeleteRecord = rec },
+                            onExportSelected = { activeDate ->
+                                calendarExportDateLabel = activeDate
+                                showCalendarRenameDialog = true
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    } else {
+                        TabRow(
+                            selectedTabIndex = PermitModuleType.entries.indexOf(selectedTab),
+                            containerColor = MaterialTheme.colorScheme.surface
+                        ) {
+                            PermitModuleType.entries.forEach { mod ->
+                                val count = when (mod) {
+                                    PermitModuleType.TBT -> tbts.size
+                                    PermitModuleType.PERMIT -> permits.size
+                                    PermitModuleType.CHECKLIST -> checklists.size
+                                }
+                                Tab(
+                                    selected = selectedTab == mod,
+                                    onClick = { selectedTab = mod },
+                                    text = { Text("${mod.tabLabel} ($count)", fontWeight = FontWeight.SemiBold) }
                                 )
                             }
-                        } else {
-                            items(mergeableList, key = { it.id }) { rec ->
-                                val canModify = rec.userId == workspaceContext.currentMember.effectiveUid || workspaceContext.isManager
-                                Card(
-                                    shape = MaterialTheme.shapes.large,
-                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                                    border = BorderStroke(1.dp, colors.cardBorder),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable(enabled = canModify) {
-                                            editingRecordId = rec.id
-                                            activeFormModule = rec.module
-                                        }
-                                ) {
-                                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                Text(rec.formattedSerial, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = colors.emeraldHeader)
-                                                StatusPill("${rec.photoIds.size} photos", colors.emeraldSoft, colors.emeraldHeader)
+                        }
+
+                        val mergeableList: List<MergeablePermitRecord> = when (selectedTab) {
+                            PermitModuleType.TBT -> tbts.map { it.toMergeable() }
+                            PermitModuleType.PERMIT -> permits.map { it.toMergeable() }
+                            PermitModuleType.CHECKLIST -> checklists.map { it.toMergeable() }
+                        }
+
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 12.dp),
+                            contentPadding = PaddingValues(vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (mergeableList.isEmpty()) {
+                                item {
+                                    EmptyModuleState(
+                                        icon = Icons.Filled.AssignmentTurnedIn,
+                                        title = "No ${selectedTab.displayTitle} records yet",
+                                        subtitle = "Tap + to upload signed sheets and up to 10 photos."
+                                    )
+                                }
+                            } else {
+                                items(mergeableList, key = { it.id }) { rec ->
+                                    val canModify = rec.userId == workspaceContext.currentMember.effectiveUid || workspaceContext.isManager
+                                    Card(
+                                        shape = MaterialTheme.shapes.large,
+                                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                        border = BorderStroke(1.dp, colors.cardBorder),
+                                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable(enabled = canModify) {
+                                                editingRecordId = rec.id
+                                                activeFormModule = rec.module
                                             }
-                                            if (canModify) {
-                                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                                    IconButton(
-                                                        onClick = {
-                                                            editingRecordId = rec.id
-                                                            activeFormModule = rec.module
-                                                        },
-                                                        modifier = Modifier.testTag("edit_permit_record_${rec.id}")
-                                                    ) {
-                                                        Icon(Icons.Filled.Edit, contentDescription = "Edit record", tint = colors.emeraldHeader)
-                                                    }
-                                                    IconButton(
-                                                        onClick = { pendingDeleteRecord = rec },
-                                                        modifier = Modifier.testTag("delete_permit_record_${rec.id}")
-                                                    ) {
-                                                        Icon(Icons.Filled.Delete, contentDescription = "Delete record", tint = colors.openRed)
+                                    ) {
+                                        Column(modifier = Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                    Text(rec.formattedSerial, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = colors.emeraldHeader)
+                                                    StatusPill(photoCountLabel(rec.photoIds.size), colors.emeraldSoft, colors.emeraldHeader)
+                                                }
+                                                if (canModify) {
+                                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                                        IconButton(
+                                                            onClick = {
+                                                                editingRecordId = rec.id
+                                                                activeFormModule = rec.module
+                                                            },
+                                                            modifier = Modifier.testTag("edit_permit_record_${rec.id}")
+                                                        ) {
+                                                            Icon(Icons.Filled.Edit, contentDescription = "Edit record", tint = colors.emeraldHeader)
+                                                        }
+                                                        IconButton(
+                                                            onClick = { pendingDeleteRecord = rec },
+                                                            modifier = Modifier.testTag("delete_permit_record_${rec.id}")
+                                                        ) {
+                                                            Icon(Icons.Filled.Delete, contentDescription = "Delete record", tint = colors.openRed)
+                                                        }
                                                     }
                                                 }
                                             }
+                                            Text(rec.summary, style = MaterialTheme.typography.bodyMedium)
+                                            Text("${rec.location} · ${rec.date} · By ${rec.submittedByName}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
-                                        Text(rec.summary, style = MaterialTheme.typography.bodyMedium)
-                                        Text("${rec.location} · ${rec.date} · By ${rec.submittedByName}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
+                            item { Spacer(Modifier.height(80.dp)) }
                         }
-                        item { Spacer(Modifier.height(84.dp)) }
                     }
                 }
 
-                FloatingActionButton(
-                    onClick = {
-                        editingRecordId = null
-                        activeFormModule = selectedTab
-                    },
-                    containerColor = colors.emeraldHeader,
-                    contentColor = Color.White,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(18.dp)
-                        .testTag("add_permit_record_fab")
-                ) {
-                    Icon(Icons.Filled.Add, contentDescription = "Add ${selectedTab.displayTitle}")
+                if (!(calendarViewMode && calendarSelectedKeys.isNotEmpty())) {
+                    FloatingActionButton(
+                        onClick = {
+                            editingRecordId = null
+                            activeFormModule = selectedTab
+                        },
+                        containerColor = colors.emeraldHeader,
+                        contentColor = Color.White,
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(16.dp)
+                            .testTag("add_permit_record_fab")
+                    ) {
+                        Icon(Icons.Filled.Add, contentDescription = "Add ${selectedTab.displayTitle}")
+                    }
                 }
+            }
+
+            val context = LocalContext.current
+            val saveCalendarPdfLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.CreateDocument(com.example.data.export.DocumentSaveHelper.MIME_PDF)
+            ) { uri ->
+                if (uri != null) {
+                    val chosen = allMergeable.filter { "${it.module.moduleKey}_${it.id}" in calendarSelectedKeys }
+                    viewModel.saveMergedPermitsPdfToUri(uri, chosen, workspaceContext.toSiteProfile())
+                }
+            }
+
+            if (showCalendarRenameDialog) {
+                RenameDocumentDialog(
+                    title = "Export Selected Documents (.pdf)",
+                    defaultFileName = "SENTRIX_Site_Pack_${calendarExportDateLabel}.pdf",
+                    extension = "pdf",
+                    onDismiss = { showCalendarRenameDialog = false },
+                    onShareNow = { fileName ->
+                        showCalendarRenameDialog = false
+                        val chosen = allMergeable.filter { "${it.module.moduleKey}_${it.id}" in calendarSelectedKeys }
+                        viewModel.exportMergedPermitsPdf(context, chosen, workspaceContext.toSiteProfile(), fileName)
+                    },
+                    onSaveToDevice = { fileName ->
+                        showCalendarRenameDialog = false
+                        saveCalendarPdfLauncher.launch(fileName)
+                    }
+                )
             }
 
             pendingDeleteRecord?.let { rec ->
@@ -425,8 +545,8 @@ private fun PermitModuleFormScreen(
             .fillMaxSize()
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -512,7 +632,16 @@ private fun PermitModuleFormScreen(
             onPickFromGallery = {
                 galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             },
-            onRemoveAt = { idx -> if (idx in photoSlots.indices) photoSlots.removeAt(idx) }
+            onRemoveAt = { idx -> if (idx in photoSlots.indices) photoSlots.removeAt(idx) },
+            onRotateAt = { idx, rotated ->
+                if (idx in photoSlots.indices) {
+                    photoSlots[idx] = FormPhotoSlot(
+                        existingId = null,
+                        encoded = rotated,
+                        base64 = rotated.base64
+                    )
+                }
+            }
         )
 
         Button(
@@ -568,6 +697,7 @@ private fun PermitModuleFormScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PermitPdfMergeScreen(
     workspaceContext: WorkspaceContext,
@@ -583,55 +713,171 @@ private fun PermitPdfMergeScreen(
     val isBusy by viewModel.isBusy.collectAsStateWithLifecycle()
 
     val allRecords = remember(tbts, permits, checklists) {
-        tbts.map { it.toMergeable() } + permits.map { it.toMergeable() } + checklists.map { it.toMergeable() }
+        (tbts.map { it.toMergeable() } + permits.map { it.toMergeable() } + checklists.map { it.toMergeable() })
+            .sortedWith(
+                compareByDescending<MergeablePermitRecord> { it.date }
+                    .thenBy { it.module.mergeOrder }
+                    .thenBy { it.serialNumber }
+            )
     }
-    val selectedIds = remember { mutableStateListOf<String>() }
+    var filterModule by remember { mutableStateOf<PermitModuleType?>(null) }
+    val filteredRecords = remember(allRecords, filterModule) {
+        if (filterModule == null) allRecords else allRecords.filter { it.module == filterModule }
+    }
+    val groupedByDate = remember(filteredRecords) {
+        filteredRecords.groupBy { it.date.ifBlank { "Undated" } }
+    }
+    val selectedKeys = remember { mutableStateListOf<String>() }
     var showRenameDialog by remember { mutableStateOf(false) }
+
+    fun recKey(rec: MergeablePermitRecord): String = "${rec.module.moduleKey}_${rec.id}"
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
-                Text("Multi-Record PDF Merger", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = colors.emeraldHeader)
-                Text("Select TBTs, Permits, and Checklists to merge in TBT → Permit → Checklist order.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Date-Wise PDF Pack", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = colors.emeraldHeader)
+                Text("Auto-oriented & tightly packed · Date → TBT → Permit → Checklist", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             OutlinedButton(onClick = onClose) { Text("Back") }
         }
 
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            listOf(null to "All (${allRecords.size})")
+                .plus(PermitModuleType.entries.map { m -> m to "${m.tabLabel} (${allRecords.count { it.module == m }})" })
+                .forEach { (mod, label) ->
+                    val active = filterModule == mod
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (active) colors.emeraldHeader else colors.mutedSurface,
+                        border = BorderStroke(1.dp, if (active) colors.emeraldHeader else colors.cardBorder),
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { filterModule = mod }
+                    ) {
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (active) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            if (selectedKeys.isNotEmpty()) {
+                TextButton(onClick = { selectedKeys.clear() }) {
+                    Text("Clear (${selectedKeys.size})", style = MaterialTheme.typography.labelSmall, color = colors.openRed, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+
         LazyColumn(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            items(allRecords, key = { "${it.module.moduleKey}_${it.id}" }) { rec ->
-                val checked = rec.id in selectedIds
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { if (checked) selectedIds.remove(rec.id) else selectedIds.add(rec.id) },
-                    shape = MaterialTheme.shapes.medium,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, if (checked) colors.emeraldHeader else colors.cardBorder)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
+            groupedByDate.forEach { (isoDate, dayList) ->
+                val allDaySelected = dayList.all { recKey(it) in selectedKeys }
+                item(key = "hdr_$isoDate") {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = colors.emeraldSoft,
+                        border = BorderStroke(1.dp, colors.cardBorder),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                if (allDaySelected) {
+                                    dayList.forEach { selectedKeys.remove(recKey(it)) }
+                                } else {
+                                    dayList.forEach { r ->
+                                        val k = recKey(r)
+                                        if (k !in selectedKeys) selectedKeys.add(k)
+                                    }
+                                }
+                            }
                     ) {
-                        Checkbox(
-                            checked = checked,
-                            onCheckedChange = { if (it) selectedIds.add(rec.id) else selectedIds.remove(rec.id) }
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("${rec.formattedSerial} (${rec.module.tabLabel})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                            Text("${rec.date} · ${rec.location} · ${rec.photoIds.size} photos", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 6.dp, vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(
+                                    checked = allDaySelected,
+                                    onCheckedChange = { checkAll ->
+                                        if (checkAll) {
+                                            dayList.forEach { r ->
+                                                val k = recKey(r)
+                                                if (k !in selectedKeys) selectedKeys.add(k)
+                                            }
+                                        } else {
+                                            dayList.forEach { selectedKeys.remove(recKey(it)) }
+                                        }
+                                    }
+                                )
+                                Text(
+                                    text = formatIsoDateDisplay(isoDate),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = colors.emeraldHeader
+                                )
+                            }
+                            Text(
+                                text = "${dayList.size} doc${if (dayList.size == 1) "" else "s"}",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.emeraldAccent,
+                                modifier = Modifier.padding(end = 8.dp)
+                            )
+                        }
+                    }
+                }
+                items(dayList, key = { recKey(it) }) { rec ->
+                    val k = recKey(rec)
+                    val checked = k in selectedKeys
+                    val accent = rec.module.accentColor()
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { if (checked) selectedKeys.remove(k) else selectedKeys.add(k) },
+                        shape = MaterialTheme.shapes.medium,
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (checked) colors.emeraldSoft.copy(alpha = 0.45f) else MaterialTheme.colorScheme.surface
+                        ),
+                        border = BorderStroke(1.dp, if (checked) accent else colors.cardBorder)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(
+                                checked = checked,
+                                onCheckedChange = { if (it && k !in selectedKeys) selectedKeys.add(k) else if (!it) selectedKeys.remove(k) }
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text(rec.formattedSerial, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = accent)
+                                    StatusPill(rec.module.tabLabel, accent.copy(alpha = 0.12f), accent)
+                                    Text(photoCountLabel(rec.photoIds.size), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Text("${rec.location} · ${rec.summary}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                            }
                         }
                     }
                 }
@@ -640,14 +886,14 @@ private fun PermitPdfMergeScreen(
 
         Button(
             onClick = { showRenameDialog = true },
-            enabled = !isBusy && selectedIds.isNotEmpty(),
+            enabled = !isBusy && selectedKeys.isNotEmpty(),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = colors.safetyOrange)
+                .height(50.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = colors.emeraldHeader)
         ) {
             if (isBusy) CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
-            else Text("Merge ${selectedIds.size} Record(s) into PDF", fontWeight = FontWeight.Bold)
+            else Text("Export ${selectedKeys.size} Selected into Auto-Aligned PDF", fontWeight = FontWeight.Bold)
         }
     }
 
@@ -655,7 +901,7 @@ private fun PermitPdfMergeScreen(
         ActivityResultContracts.CreateDocument(com.example.data.export.DocumentSaveHelper.MIME_PDF)
     ) { uri ->
         if (uri != null) {
-            val chosen = allRecords.filter { it.id in selectedIds }
+            val chosen = allRecords.filter { recKey(it) in selectedKeys }
             viewModel.saveMergedPermitsPdfToUri(uri, chosen, workspaceContext.toSiteProfile())
         }
     }
@@ -663,12 +909,12 @@ private fun PermitPdfMergeScreen(
     if (showRenameDialog) {
         RenameDocumentDialog(
             title = "Export Merged Permits Pack (.pdf)",
-            defaultFileName = "Site_Permits_Pack_${todayIsoDate()}.pdf",
+            defaultFileName = "SENTRIX_Permits_Pack_${todayIsoDate()}.pdf",
             extension = "pdf",
             onDismiss = { showRenameDialog = false },
             onShareNow = { fileName ->
                 showRenameDialog = false
-                val chosen = allRecords.filter { it.id in selectedIds }
+                val chosen = allRecords.filter { recKey(it) in selectedKeys }
                 viewModel.exportMergedPermitsPdf(context, chosen, workspaceContext.toSiteProfile(), fileName)
             },
             onSaveToDevice = { fileName ->

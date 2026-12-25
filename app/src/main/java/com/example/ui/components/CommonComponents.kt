@@ -24,12 +24,14 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.RotateRight
 import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -62,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.data.export.DocumentSaveHelper
+import com.example.data.media.EncodedPhoto
 import com.example.data.media.PhotoProcessor
 import com.example.ui.theme.SentinelColors
 import kotlinx.coroutines.launch
@@ -103,7 +106,7 @@ fun StatusPill(
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
         )
     }
 }
@@ -117,7 +120,7 @@ fun SectionHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -157,31 +160,31 @@ fun EmptyModuleState(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(28.dp),
+                .padding(18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Surface(
                 shape = CircleShape,
                 color = colors.emeraldSoft,
-                modifier = Modifier.size(56.dp)
+                modifier = Modifier.size(46.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = icon,
                         contentDescription = title,
                         tint = colors.emeraldHeader,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(10.dp))
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(3.dp))
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
@@ -242,13 +245,15 @@ fun PhotoAttachmentsStrip(
     onPickFromGallery: () -> Unit,
     onCaptureCamera: () -> Unit,
     onRemoveAt: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRotateAt: ((Int, EncodedPhoto) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val colors = SentinelColors.current
     var previewPhotoIndex by remember { mutableStateOf<Int?>(null) }
     var pendingSavePhotoBase64 by remember { mutableStateOf<String?>(null) }
+    var isRotatingPhoto by remember { mutableStateOf(false) }
 
     val savePhotoLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument(DocumentSaveHelper.MIME_JPEG)
@@ -449,8 +454,39 @@ fun PhotoAttachmentsStrip(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        if (onRotateAt != null) {
+                            OutlinedButton(
+                                onClick = {
+                                    if (!isRotatingPhoto) {
+                                        isRotatingPhoto = true
+                                        scope.launch {
+                                            PhotoProcessor.rotateBase64Photo(activeB64, 90f)
+                                                .onSuccess { rotated -> onRotateAt(activeIdx, rotated) }
+                                                .onFailure { err ->
+                                                    Toast.makeText(context, err.message ?: "Rotate failed.", Toast.LENGTH_SHORT).show()
+                                                }
+                                            isRotatingPhoto = false
+                                        }
+                                    }
+                                },
+                                enabled = !isRotatingPhoto,
+                                border = BorderStroke(1.dp, Color(0xFF7ED900)),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .testTag("photo_lightbox_rotate")
+                            ) {
+                                if (isRotatingPhoto) {
+                                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Color(0xFF7ED900))
+                                } else {
+                                    Icon(Icons.AutoMirrored.Filled.RotateRight, contentDescription = "Rotate photo 90 degrees", tint = Color(0xFF7ED900), modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("Rotate", color = Color(0xFF7ED900), fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
                         Button(
                             onClick = { sharePhotoBase64(activeB64, activeIdx) },
                             colors = ButtonDefaults.buttonColors(
@@ -463,8 +499,8 @@ fun PhotoAttachmentsStrip(
                                 .testTag("photo_lightbox_share")
                         ) {
                             Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("Share Photo", fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.width(6.dp))
+                            Text("Share", fontWeight = FontWeight.Bold)
                         }
                         OutlinedButton(
                             onClick = {
@@ -479,8 +515,8 @@ fun PhotoAttachmentsStrip(
                                 .testTag("photo_lightbox_save")
                         ) {
                             Icon(Icons.Filled.Download, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("Save Photo", color = Color.White, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.width(6.dp))
+                            Text("Save", color = Color.White, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

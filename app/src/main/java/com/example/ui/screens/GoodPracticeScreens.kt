@@ -107,7 +107,7 @@ fun GoodPracticesModuleScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 item { Spacer(Modifier.height(4.dp)) }
                 message?.takeIf { it.isNotBlank() }?.let { statusMsg ->
@@ -162,7 +162,7 @@ fun GoodPracticesModuleScreen(
                             border = BorderStroke(1.dp, colors.cardBorder),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column(modifier = Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -279,8 +279,8 @@ private fun GoodPracticeFormScreen(
             .fillMaxSize()
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -325,7 +325,10 @@ private fun GoodPracticeFormScreen(
             onPickFromGallery = {
                 galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             },
-            onRemoveAt = { photos.removeAt(it) }
+            onRemoveAt = { photos.removeAt(it) },
+            onRotateAt = { idx, rotated ->
+                if (idx in photos.indices) photos[idx] = rotated
+            }
         )
 
         Button(

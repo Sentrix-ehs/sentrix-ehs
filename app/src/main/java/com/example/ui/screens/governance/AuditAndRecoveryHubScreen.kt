@@ -150,8 +150,8 @@ fun AuditAndRecoveryHubScreen(
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (!errorMessage.isNullOrBlank()) {
                 item { FeedbackBanner(text = errorMessage!!, isError = true, onDismiss = viewModel::clearMessages) }
@@ -203,7 +203,7 @@ fun AuditAndRecoveryHubScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.padding(16.dp),
+                                modifier = Modifier.padding(12.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Row(
@@ -395,7 +395,7 @@ private fun AuditLogEntryCard(
             .clickable { expanded = !expanded }
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(11.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(

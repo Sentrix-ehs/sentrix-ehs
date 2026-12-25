@@ -95,7 +95,9 @@ import com.example.ui.theme.SentinelColors
 import com.example.ui.viewmodel.AiPhotoUiState
 import com.example.ui.viewmodel.EhsAiViewModel
 import com.example.ui.viewmodel.EhsViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun ObservationsModuleScreen(
@@ -206,7 +208,7 @@ private fun ObservationRegisterList(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item { Spacer(Modifier.height(4.dp)) }
 
@@ -327,7 +329,7 @@ private fun ObservationRegisterList(
                             color = if (isOverdue) colors.openRed.copy(alpha = 0.55f) else colors.cardBorder
                         )
                     ) {
-                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(modifier = Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -509,8 +511,8 @@ private fun ObservationFormScreen(
             .fillMaxSize()
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -680,7 +682,16 @@ private fun ObservationFormScreen(
                 if (!canModify) return@PhotoAttachmentsStrip
                 if (idx < keptOpenIds.size) keptOpenIds.removeAt(idx)
                 else newOpenPhotos.removeAt(idx - keptOpenIds.size)
-            }
+            },
+            onRotateAt = if (canModify) { idx, rotated ->
+                if (idx < keptOpenIds.size) {
+                    keptOpenIds.removeAt(idx)
+                    newOpenPhotos.add(0, rotated)
+                } else {
+                    val newIdx = idx - keptOpenIds.size
+                    if (newIdx in newOpenPhotos.indices) newOpenPhotos[newIdx] = rotated
+                }
+            } else null
         )
 
         if (canModify && openPreviewB64.isNotEmpty() && existing?.statusEnum != ObservationStatus.CLOSED) {
@@ -688,13 +699,17 @@ private fun ObservationFormScreen(
                 photoState = aiPhotoState,
                 onAnalyze = {
                     val latestB64 = openPreviewB64.lastOrNull()
-                    val bmp = PhotoProcessor.decodeFreshBitmapForPdf(latestB64)
-                    if (bmp != null) {
-                        aiViewModel.analyzePhoto(
-                            bitmap = bmp,
-                            locationHint = areaLocation,
-                            extraContext = description
-                        )
+                    scope.launch {
+                        val bmp = withContext(Dispatchers.IO) {
+                            PhotoProcessor.decodeFreshBitmapForPdf(latestB64)
+                        }
+                        if (bmp != null) {
+                            aiViewModel.analyzePhoto(
+                                bitmap = bmp,
+                                locationHint = areaLocation,
+                                extraContext = description
+                            )
+                        }
                     }
                 },
                 onApply = { analysis ->
@@ -741,7 +756,16 @@ private fun ObservationFormScreen(
                 if (!canModify) return@PhotoAttachmentsStrip
                 if (idx < keptClosingIds.size) keptClosingIds.removeAt(idx)
                 else newClosingPhotos.removeAt(idx - keptClosingIds.size)
-            }
+            },
+            onRotateAt = if (canModify) { idx, rotated ->
+                if (idx < keptClosingIds.size) {
+                    keptClosingIds.removeAt(idx)
+                    newClosingPhotos.add(0, rotated)
+                } else {
+                    val newIdx = idx - keptClosingIds.size
+                    if (newIdx in newClosingPhotos.indices) newClosingPhotos[newIdx] = rotated
+                }
+            } else null
         )
 
         if (canModify) {
@@ -805,7 +829,7 @@ private fun AiSafetyPhotoAssistantCard(
             .testTag("ai_photo_analysis_card")
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(11.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(

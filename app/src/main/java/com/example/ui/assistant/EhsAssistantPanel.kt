@@ -101,7 +101,7 @@ fun EhsAssistantBar(
                     shape = RoundedCornerShape(999.dp),
                     color = AssistantNavy,
                     border = BorderStroke(1.2.dp, accentColor.copy(alpha = 0.75f)),
-                    shadowElevation = 3.dp,
+                    shadowElevation = 0.dp,
                     modifier = Modifier
                         .clickable(onClick = onExpand)
                         .testTag("ehs_assistant_reopen_chip")
@@ -164,7 +164,7 @@ private fun ExpandedEhsAssistantCard(
 
     Surface(
         shape = RoundedCornerShape(18.dp),
-        shadowElevation = 3.dp,
+        shadowElevation = 0.dp,
         border = BorderStroke(1.2.dp, accentColor.copy(alpha = 0.65f)),
         modifier = Modifier
             .fillMaxWidth()

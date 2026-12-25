@@ -1,7 +1,6 @@
 package com.example.ui.screens.certificates
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
@@ -88,6 +87,7 @@ import com.example.data.certificates.CertificateStatus
 import com.example.data.certificates.CertificateStatusFilter
 import com.example.data.certificates.PredefinedCertificateCategory
 import com.example.data.export.DocumentSaveHelper
+import com.example.data.media.PhotoProcessor
 import com.example.ui.components.IsoDatePickerField
 import com.example.ui.components.SafetyAlertsStrip
 import com.example.ui.components.StatusPill
@@ -197,15 +197,15 @@ fun CertificateManagementScreen(
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 item {
                     Card(
                         colors = CardDefaults.cardColors(containerColor = colors.emeraldHeader),
                         shape = MaterialTheme.shapes.large
                     ) {
-                        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -342,7 +342,7 @@ private fun CertificateCategoryCard(
         border = BorderStroke(1.dp, colors.cardBorder),
         shape = MaterialTheme.shapes.medium
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.padding(11.dp)) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -542,7 +542,7 @@ private fun CertificateViewerDialog(
                         }
                     }
                 } else {
-                    listOfNotNull(BitmapFactory.decodeFile(file.absolutePath))
+                    listOfNotNull(PhotoProcessor.decodeFileSampled(file.absolutePath, maxDimension = 1600))
                 }
             }.fold(
                 onSuccess = { renderedPages = it },
@@ -584,10 +584,10 @@ private fun CertificateViewerDialog(
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
                             .padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         renderedPages.forEachIndexed { idx, bmp ->
-                            Card(elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+                            Card(elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
                                 Image(
                                     bitmap = bmp.asImageBitmap(),
                                     contentDescription = "Page ${idx + 1}",

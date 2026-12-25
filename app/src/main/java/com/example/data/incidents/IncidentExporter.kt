@@ -154,14 +154,14 @@ object IncidentExporter {
         val pageH = 842
         val margin = 30f
         val contentW = pageW - margin * 2f
-        val hdrBg = Paint().apply { color = Color.rgb(4, 78, 57) }
-        val photoBg = Paint().apply { color = Color.rgb(245, 244, 240) }
+        val hdrBg = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.NAVY_PRIMARY }
+        val photoBg = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.SOFT_BG }
         val titleP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 14f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
-        val subP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(225, 245, 235); textSize = 9.5f }
-        val boldP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(18, 28, 24); textSize = 10.5f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
-        val secP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(4, 78, 57); textSize = 9.5f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
-        val bodyP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(45, 55, 50); textSize = 9.2f }
-        val border = Paint().apply { color = Color.rgb(165, 165, 160); style = Paint.Style.STROKE; strokeWidth = 0.8f }
+        val subP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = com.example.data.pdf.SentrixPdfBranding.ICE_SUBTITLE; textSize = 9.5f }
+        val boldP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = com.example.data.pdf.SentrixPdfBranding.BODY_INK; textSize = 10.5f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
+        val secP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = com.example.data.pdf.SentrixPdfBranding.NAVY_PRIMARY; textSize = 9.5f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
+        val bodyP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = com.example.data.pdf.SentrixPdfBranding.BODY_INK; textSize = 9.2f }
+        val border = Paint().apply { color = com.example.data.pdf.SentrixPdfBranding.COOL_BORDER; style = Paint.Style.STROKE; strokeWidth = 0.8f }
 
         var pageNum = 0
         var embeddedCount = 0
@@ -177,10 +177,18 @@ object IncidentExporter {
             var c = page.canvas
 
             fun drawHeader(cont: Boolean = false) {
-                c.drawRect(0f, 0f, pageW.toFloat(), 56f, hdrBg)
-                c.drawText("${siteProfile?.companyName ?: "SENTRIX"} — First Aid Case Report", margin, 25f, titleP)
                 val suffix = if (cont) " (Photos cont.)" else ""
-                c.drawText("${siteProfile?.headerSubtitle.orEmpty()}  |  ${rec.formattedSerial}$suffix  |  Page $pageNum", margin, 42f, subP)
+                com.example.data.pdf.SentrixPdfBranding.drawHeader(
+                    canvas = c,
+                    pageWidth = pageW.toFloat(),
+                    headerHeight = 56f,
+                    title = "${siteProfile?.companyName ?: "SENTRIX"} — First Aid Case Report",
+                    subtitle = "${siteProfile?.headerSubtitle.orEmpty()}  |  ${rec.formattedSerial}$suffix  |  Page $pageNum",
+                    margin = margin,
+                    titlePaint = titleP,
+                    subtitlePaint = subP
+                )
+                com.example.data.pdf.SentrixPdfBranding.drawFooter(c, pageW.toFloat(), pageH.toFloat(), margin, pageNum)
             }
 
             drawHeader()

@@ -147,7 +147,7 @@ fun WeeklySafetyTrendCard(
             )
             TrendKpiTab.PERMITS -> listOf(
                 ChartSeriesSpec("Daily Permits", Color(0xFF0369A1), buckets.map { it.dailyPermitsCount.toDouble() }),
-                ChartSeriesSpec("TBTs & Checks", Color(0xFF047857), buckets.map { it.tbtChecklistCount.toDouble() })
+                ChartSeriesSpec("TBTs & Checks", Color(0xFF49A800), buckets.map { it.tbtChecklistCount.toDouble() })
             )
         }
     }
@@ -186,7 +186,7 @@ fun WeeklySafetyTrendCard(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, colors.cardBorder),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier
             .fillMaxWidth()
             .testTag("weekly_safety_trend_card")
@@ -194,8 +194,8 @@ fun WeeklySafetyTrendCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // Header row + Day / Week / Month Range Toggle
             Row(
@@ -383,8 +383,8 @@ fun WeeklySafetyTrendCard(
                     }
                     Text(
                         text = "Tap any teammate bar to inspect their ${selectedTimeframe.label.lowercase()}-wise breakdown",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             } else {
@@ -418,7 +418,7 @@ private fun LegendDotItem(label: String, color: Color) {
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
@@ -492,7 +492,7 @@ private fun TeammateProgressBarItem(
                     if (row.designation.isNotBlank()) {
                         Text(
                             text = row.designation,
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -606,10 +606,10 @@ private fun BreakdownPill(text: String, accent: Color) {
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
             fontWeight = FontWeight.SemiBold,
             color = accent,
-            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
         )
     }
 }
@@ -672,7 +672,7 @@ private fun SiteTrendPlotSection(
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
-            .height(198.dp)
+            .height(178.dp)
     ) {
         val density = LocalDensity.current
         val totalWidthPx = with(density) { maxWidth.toPx() }
@@ -861,7 +861,7 @@ private fun SiteTrendPlotSection(
             }
             Text(
                 text = formatCompactAxis(tickVal),
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .offset(x = 0.dp, y = yOffsetDp)
@@ -880,7 +880,7 @@ private fun SiteTrendPlotSection(
                 val xPx = (cxPx - labelWPx / 2f).coerceIn(leftPadPx - 6f, totalWidthPx - labelWPx)
                 Text(
                     text = bucket.axisLabel,
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                     color = if (selectedIndex == idx) colors.emeraldHeader else MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = if (selectedIndex == idx) FontWeight.Bold else FontWeight.Normal,
                     maxLines = 1,
@@ -927,23 +927,24 @@ private fun SiteTrendPlotSection(
             }
 
             Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = Color(0xF0043A2A),
-                shadowElevation = 6.dp,
+                shape = RoundedCornerShape(10.dp),
+                color = Color(0xF5032340),
+                border = BorderStroke(1.dp, Color(0xFF0070D1).copy(alpha = 0.6f)),
+                shadowElevation = 2.dp,
                 modifier = Modifier
                     .offset { IntOffset(clampedXPx.roundToInt(), 4) }
                     .widthIn(min = 128.dp, max = 160.dp)
                     .testTag("weekly_trend_tooltip")
             ) {
                 Column(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
                         text = periodTitle,
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                         fontWeight = FontWeight.Bold,
-                        color = Color.White.copy(alpha = 0.9f),
+                        color = Color.White.copy(alpha = 0.92f),
                         maxLines = 1
                     )
                     seriesList.forEach { s ->
@@ -1002,8 +1003,8 @@ private fun SiteTrendPlotSection(
         }
         Text(
             text = "Tap chart to inspect",
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

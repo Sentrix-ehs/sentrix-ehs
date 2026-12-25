@@ -482,7 +482,7 @@ private fun ManpowerTabBody(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 92.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (latest != null) {
             item {
@@ -491,7 +491,7 @@ private fun ManpowerTabBody(
                     colors = CardDefaults.cardColors(containerColor = colors.emeraldHeader),
                     shape = MaterialTheme.shapes.large
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(12.dp)) {
                         Text(
                             "Cumulative Safe Man-Hours",
                             style = MaterialTheme.typography.labelMedium,
@@ -549,7 +549,7 @@ private fun ManpowerTabBody(
                     border = BorderStroke(1.dp, colors.cardBorder),
                     shape = MaterialTheme.shapes.medium
                 ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
+                    Column(modifier = Modifier.padding(11.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -633,7 +633,7 @@ private fun DailyPermitTabBody(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 92.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (logs.isEmpty()) {
             item {
@@ -670,7 +670,7 @@ private fun DailyPermitTabBody(
                     border = BorderStroke(1.dp, colors.cardBorder),
                     shape = MaterialTheme.shapes.medium
                 ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
+                    Column(modifier = Modifier.padding(11.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -841,8 +841,8 @@ private fun ManpowerEntryFormScreen(
                 .padding(innerPadding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             IsoDatePickerField(
                 label = "Date",
@@ -913,7 +913,7 @@ private fun ManpowerEntryFormScreen(
                 colors = CardDefaults.cardColors(containerColor = colors.emeraldSoft),
                 shape = MaterialTheme.shapes.medium
             ) {
-                Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(modifier = Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Live Corporate Formula Preview", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = colors.emeraldHeader)
                     Text("Day Man-Hours (F): ${DailyManpowerCalculator.formatNumber(preview.dayManHours)}", style = MaterialTheme.typography.bodySmall)
                     Text("Night Man-Hours (H): ${DailyManpowerCalculator.formatNumber(preview.nightManHours)}", style = MaterialTheme.typography.bodySmall)
@@ -1068,8 +1068,8 @@ private fun DailyPermitEntryFormScreen(
                 .padding(innerPadding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             IsoDatePickerField(label = "Date", isoDate = dateIso, onDateSelected = { dateIso = it }, enabled = existing == null)
 
@@ -1312,7 +1312,7 @@ private fun DailyPermitEntryFormScreen(
 
             Surface(shape = MaterialTheme.shapes.medium, color = colors.emeraldSoft) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    modifier = Modifier.fillMaxWidth().padding(11.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text("Grand Total Issued", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = colors.emeraldHeader)

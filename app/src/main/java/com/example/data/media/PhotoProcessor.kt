@@ -51,7 +51,7 @@ object PhotoProcessor {
                 throw IllegalArgumentException("Invalid image format")
             }
 
-            val rotationDegrees = readExifRotationDegrees(rawBytes)
+            val exifMatrix = readExifOrientationMatrix(rawBytes)
 
             var sampleSize = 1
             while ((bounds.outWidth / sampleSize) > maxDimension * 2 ||
@@ -67,9 +67,8 @@ object PhotoProcessor {
             val decoded = BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, decodeOpts)
                 ?: throw IllegalStateException("Could not decode image")
 
-            val upright = if (rotationDegrees != 0f) {
-                val matrix = Matrix().apply { postRotate(rotationDegrees) }
-                Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true).also {
+            val upright = if (!exifMatrix.isIdentity) {
+                Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, exifMatrix, true).also {
                     if (it !== decoded) decoded.recycle()
                 }
             } else {
@@ -119,15 +118,97 @@ object PhotoProcessor {
         }
     }
 
-    private fun readExifRotationDegrees(rawBytes: ByteArray): Float = runCatching {
-        val exif = ExifInterface(ByteArrayInputStream(rawBytes))
-        when (exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
-            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
-            else -> 0f
+    /**
+     * Rotates an already-encoded Base64 photo by [degrees] clockwise (e.g. 90f) and bakes the
+     * upright pixels into a fresh JPEG so UI, Firestore, and PDF/Excel exports all agree.
+     */
+    suspend fun rotateBase64Photo(
+        base64: String,
+        degrees: Float = 90f,
+        maxDimension: Int = 1080,
+        maxBase64Chars: Int = 330_000
+    ): Result<EncodedPhoto> = withContext(Dispatchers.IO) {
+        runCatching {
+            val bytes = decodeBase64Bytes(base64)
+                ?: throw IllegalArgumentException("Invalid image data")
+            val decodeOpts = BitmapFactory.Options().apply {
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+            val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, decodeOpts)
+                ?: throw IllegalStateException("Could not decode image")
+            val matrix = Matrix().apply { postRotate(degrees) }
+            val rotated = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true).also {
+                if (it !== decoded) decoded.recycle()
+            }
+            var current = scaleToMax(rotated, maxDimension)
+            if (current !== rotated) rotated.recycle()
+
+            var quality = 86
+            var b64 = ""
+            var finalW = current.width
+            var finalH = current.height
+            while (quality >= 30) {
+                val out = ByteArrayOutputStream()
+                current.compress(Bitmap.CompressFormat.JPEG, quality, out)
+                b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+                if (b64.length <= maxBase64Chars) {
+                    finalW = current.width
+                    finalH = current.height
+                    break
+                }
+                if (quality <= 48 && (current.width > 640 || current.height > 640)) {
+                    val shrunk = scaleToMax(current, (maxOf(current.width, current.height) * 0.8f).toInt())
+                    if (shrunk !== current) {
+                        current.recycle()
+                        current = shrunk
+                    }
+                }
+                quality -= 10
+            }
+            current.recycle()
+            EncodedPhoto(
+                base64 = b64,
+                width = finalW.coerceIn(1, 2048),
+                height = finalH.coerceIn(1, 2048)
+            )
         }
-    }.getOrDefault(0f)
+    }
+
+    /**
+     * Handles all 8 standard EXIF orientation values (rotations, flips, transposes) so camera
+     * captures and gallery picks are always normalized upright regardless of device firmware.
+     */
+    private fun readExifOrientationMatrix(rawBytes: ByteArray): Matrix {
+        val orientation = runCatching {
+            val exif = ExifInterface(ByteArrayInputStream(rawBytes))
+            exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+        }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+        return matrixForExifOrientation(orientation)
+    }
+
+    private fun matrixForExifOrientation(orientation: Int): Matrix {
+        val matrix = Matrix()
+        when (orientation) {
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.setScale(-1f, 1f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.setRotate(180f)
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> {
+                matrix.setRotate(180f)
+                matrix.postScale(-1f, 1f)
+            }
+            ExifInterface.ORIENTATION_TRANSPOSE -> {
+                matrix.setRotate(90f)
+                matrix.postScale(-1f, 1f)
+            }
+            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.setRotate(90f)
+            ExifInterface.ORIENTATION_TRANSVERSE -> {
+                matrix.setRotate(-90f)
+                matrix.postScale(-1f, 1f)
+            }
+            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.setRotate(-90f)
+            else -> { /* ORIENTATION_NORMAL or ORIENTATION_UNDEFINED */ }
+        }
+        return matrix
+    }
 
     private val decodedBitmapCache = object : LruCache<String, Bitmap>(16 * 1024) {
         override fun sizeOf(key: String, value: Bitmap): Int = (value.byteCount / 1024).coerceAtLeast(1)
@@ -244,7 +325,59 @@ object PhotoProcessor {
         val bytes = decodeBase64Bytes(base64) ?: return null
         return runCatching {
             val opts = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888 }
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts) ?: return null
+            val exifMatrix = readExifOrientationMatrix(bytes)
+            if (!exifMatrix.isIdentity) {
+                Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, exifMatrix, true).also {
+                    if (it !== bmp) bmp.recycle()
+                }
+            } else {
+                bmp
+            }
+        }.getOrNull()
+    }
+
+    /**
+     * Decodes a local image file off-main-thread friendly with [inSampleSize] bounds and EXIF orientation correction.
+     */
+    fun decodeFileSampled(filePath: String, maxDimension: Int = 1600): Bitmap? {
+        return runCatching {
+            val file = File(filePath)
+            if (!file.exists() || !file.canRead()) return null
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(filePath, bounds)
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+            var sampleSize = 1
+            while ((bounds.outWidth / sampleSize) > maxDimension * 2 ||
+                (bounds.outHeight / sampleSize) > maxDimension * 2
+            ) {
+                sampleSize *= 2
+            }
+
+            val opts = BitmapFactory.Options().apply {
+                inSampleSize = sampleSize
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+            val decoded = BitmapFactory.decodeFile(filePath, opts) ?: return null
+            val exifMatrix = runCatching {
+                val orient = ExifInterface(filePath).getAttributeInt(
+                    ExifInterface.TAG_ORIENTATION,
+                    ExifInterface.ORIENTATION_NORMAL
+                )
+                matrixForExifOrientation(orient)
+            }.getOrElse { Matrix() }
+
+            val upright = if (!exifMatrix.isIdentity) {
+                Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, exifMatrix, true).also {
+                    if (it !== decoded) decoded.recycle()
+                }
+            } else {
+                decoded
+            }
+            val scaled = scaleToMax(upright, maxDimension)
+            if (scaled !== upright) upright.recycle()
+            scaled
         }.getOrNull()
     }
 
