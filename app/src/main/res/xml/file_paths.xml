@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="exports" path="exports/" />
+    <cache-path name="shared_photos" path="shared_photos/" />
+    <cache-path name="camera_captures" path="camera_captures/" />
+    <cache-path name="photos" path="photos/" />
+    <cache-path name="pdf_exports" path="pdf_exports/" />
+    <cache-path name="excel_exports" path="excel_exports/" />
+    <cache-path name="certificates" path="certificates/" />
+    <cache-path name="certificate_cache" path="certificate_cache/" />
+    <cache-path name="safety_library" path="safety_library/" />
+    <cache-path name="safety_library_cache" path="safety_library_cache/" />
+    <cache-path name="site_references" path="site_references/" />
+    <cache-path name="shared_documents" path="shared_documents/" />
+    <cache-path name="shared_apks" path="shared_apks/" />
+</paths>

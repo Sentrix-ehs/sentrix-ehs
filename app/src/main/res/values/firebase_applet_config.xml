@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-sentinel-76a4ef80-0fa8-4433-97e0-ec3ebb7ac5d9</string>
+    <string name="recaptcha_site_key" translatable="false">6Leu1ksuAAAAAF0l0k8rbublHSdTQ5yoX91IRJpK</string>
+</resources>

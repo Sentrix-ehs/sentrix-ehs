@@ -1,0 +1,176 @@
+rules_version = '2';
+
+// SENTINEL SAFE — PHASE 2 FIREBASE STORAGE SECURITY RULES (LOCALLY PREPARED ONLY)
+// IMPORTANT:
+// - Do NOT activate Firebase Storage or deploy these rules without explicit authorization.
+// - Enforces strict companyId & siteId isolation backed by Cloud Firestore membership checks,
+//   role-based upload/download controls, MIME allowlists, size limits (10 MB images / 25 MB PDFs),
+//   zero public access, and `allow delete: if false` on submitted EHS evidence files.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Global default-deny safety net (zero public document access)
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Named Enterprise Firestore Database ID for cross-service RBAC verification
+    function dbName() {
+      return 'ai-studio-android-sentinel-76a4ef80-0fa8-4433-97e0-ec3ebb7ac5d9';
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidFileName(name) {
+      return name is string && name.size() >= 1 && name.size() <= 220 && !name.matches('.*\\.\\..*');
+    }
+
+    function companyAdminDoc(companyId) {
+      return firestore.get(/databases/$(dbName())/documents/companies/$(companyId)/admins/$(request.auth.uid));
+    }
+
+    function hasCompanyAdminDoc(companyId) {
+      return isSignedIn() &&
+             isValidId(companyId) &&
+             firestore.exists(/databases/$(dbName())/documents/companies/$(companyId)/admins/$(request.auth.uid));
+    }
+
+    function isCompanyAdmin(companyId) {
+      return hasCompanyAdminDoc(companyId) &&
+             companyAdminDoc(companyId).data.status == 'APPROVED' &&
+             companyAdminDoc(companyId).data.role == 'COMPANY_ADMIN';
+    }
+
+    function isCompanyViewer(companyId) {
+      return hasCompanyAdminDoc(companyId) &&
+             companyAdminDoc(companyId).data.status == 'APPROVED' &&
+             companyAdminDoc(companyId).data.role == 'VIEWER';
+    }
+
+    function siteMemberDoc(companyId, siteId) {
+      return firestore.get(/databases/$(dbName())/documents/companies/$(companyId)/sites/$(siteId)/members/$(request.auth.uid));
+    }
+
+    function hasApprovedSiteMember(companyId, siteId) {
+      return isSignedIn() &&
+             isValidId(companyId) &&
+             isValidId(siteId) &&
+             firestore.exists(/databases/$(dbName())/documents/companies/$(companyId)/sites/$(siteId)/members/$(request.auth.uid)) &&
+             siteMemberDoc(companyId, siteId).data.status == 'APPROVED';
+    }
+
+    function isSiteEhsManager(companyId, siteId) {
+      return hasApprovedSiteMember(companyId, siteId) &&
+             siteMemberDoc(companyId, siteId).data.role == 'EHS_MANAGER';
+    }
+
+    function isSiteSafetyOfficer(companyId, siteId) {
+      return hasApprovedSiteMember(companyId, siteId) &&
+             siteMemberDoc(companyId, siteId).data.role == 'SAFETY_OFFICER';
+    }
+
+    function canReadSiteFiles(companyId, siteId) {
+      return isCompanyAdmin(companyId) ||
+             isCompanyViewer(companyId) ||
+             hasApprovedSiteMember(companyId, siteId);
+    }
+
+    function canUploadFieldEvidence(companyId, siteId) {
+      return isCompanyAdmin(companyId) ||
+             isSiteEhsManager(companyId, siteId) ||
+             isSiteSafetyOfficer(companyId, siteId);
+    }
+
+    function canManageControlledDocs(companyId, siteId) {
+      return isCompanyAdmin(companyId) ||
+             isSiteEhsManager(companyId, siteId);
+    }
+
+    // Permitted file types & upload size limits (Images <= 10 MB, PDFs <= 25 MB)
+    function isValidImageUpload() {
+      return request.resource != null &&
+             request.resource.contentType in ['image/jpeg', 'image/jpg', 'image/png'] &&
+             request.resource.size > 0 &&
+             request.resource.size <= 10 * 1024 * 1024;
+    }
+
+    function isValidPdfUpload() {
+      return request.resource != null &&
+             request.resource.contentType == 'application/pdf' &&
+             request.resource.size > 0 &&
+             request.resource.size <= 25 * 1024 * 1024;
+    }
+
+    function isValidDocumentOrImageUpload() {
+      return isValidImageUpload() || isValidPdfUpload();
+    }
+
+    // Company branding logo (Company Admin upload; company/site members read)
+    match /companies/{companyId}/branding/{fileName} {
+      allow read: if isSignedIn() && isValidId(companyId) && (isCompanyAdmin(companyId) || isCompanyViewer(companyId));
+      allow create, update: if isCompanyAdmin(companyId) && isValidFileName(fileName) && isValidImageUpload();
+      allow delete: if false;
+    }
+
+    // Site member profile avatars (member self-upload or Company Admin / EHS Manager)
+    match /companies/{companyId}/sites/{siteId}/members/{memberUid}/{fileName} {
+      allow read: if canReadSiteFiles(companyId, siteId);
+      allow create, update: if isValidFileName(fileName) &&
+                               isValidImageUpload() &&
+                               (
+                                 (hasApprovedSiteMember(companyId, siteId) && request.auth.uid == memberUid) ||
+                                 canManageControlledDocs(companyId, siteId)
+                               );
+      allow delete: if false;
+    }
+
+    // Field EHS photo & document categories (Observations, Good Practices, Incidents, Permits, Certificates, Other Docs)
+    // Viewer is strictly read-only; permanent deletion is disabled (`allow delete: if false`)
+    match /companies/{companyId}/sites/{siteId}/{category}/{recordId}/{fileName} {
+      allow read: if isValidId(recordId) &&
+                     isValidFileName(fileName) &&
+                     category in [
+                       'observations', 'good_practices', 'incidents', 'certificates',
+                       'permits', 'other_docs', 'safety_library', 'hira', 'jsa', 'wms'
+                     ] &&
+                     canReadSiteFiles(companyId, siteId);
+
+      // Field categories writable by Company Admin, EHS Manager, and Safety Officer
+      allow create: if isValidId(recordId) &&
+                       isValidFileName(fileName) &&
+                       (
+                         (
+                           category in ['observations', 'good_practices', 'incidents', 'permits'] &&
+                           canUploadFieldEvidence(companyId, siteId) &&
+                           isValidDocumentOrImageUpload()
+                         ) ||
+                         (
+                           category in ['certificates', 'other_docs'] &&
+                           canUploadFieldEvidence(companyId, siteId) &&
+                           isValidDocumentOrImageUpload()
+                         ) ||
+                         (
+                           // Controlled Safety Library & HIRA / JSA / WMS reference documents:
+                           // Strictly restricted to Company Admin & EHS Manager (Safety Officer & Viewer read-only)
+                           category == 'safety_library' &&
+                           canManageControlledDocs(companyId, siteId) &&
+                           isValidDocumentOrImageUpload()
+                         ) ||
+                         (
+                           category in ['hira', 'jsa', 'wms'] &&
+                           canManageControlledDocs(companyId, siteId) &&
+                           isValidPdfUpload()
+                         )
+                       );
+
+      // Submitted evidence files are immutable and cannot be overwritten or permanently deleted
+      allow update, delete: if false;
+    }
+  }
+}

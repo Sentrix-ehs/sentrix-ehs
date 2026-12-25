@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">SENTRIX</string>
+    <string name="widget_description">1-tap field shortcuts for Observations, Good Practices, Permits, and HIRA/JSA/WMS PDFs.</string>
+    <string name="widget_title">SENTRIX Quick Launch</string>
+    <string name="widget_subtitle">1-Tap Field Logging &amp; Reference PDFs</string>
+    <string name="widget_action_observation">+ Observation</string>
+    <string name="widget_action_good_practice">+ Good Practice</string>
+    <string name="widget_action_permits">Permits &amp; TBT</string>
+    <string name="widget_action_hira">HIRA / JSA / WMS</string>
+    <string name="apk_signature_section_title">Verify Build &amp; Signing Certificate</string>
+    <string name="apk_build_mode_release">Verified Release Build • Non-Debuggable</string>
+    <string name="apk_build_mode_debug">Debug Test Build • Uninstall before installing Release APK</string>
+    <string name="apk_signature_sha1_label">Installed Signing SHA-1</string>
+    <string name="apk_signature_copy_sha1_cd">Copy installed signing SHA-1 fingerprint</string>
+    <string name="apk_signature_expand_cd">Show build signing certificate details</string>
+    <string name="apk_signature_collapse_cd">Hide build signing certificate details</string>
+    <string name="apk_signature_copied_confirmation">Signing SHA-1 copied to clipboard.</string>
+    <string name="apk_signature_alignment_tip">To upgrade without "App not installed", the incoming APK\'s Signing SHA-1 on GitHub Releases must match this SHA-1. If switching keys, first uninstall via Settings → Apps → SENTRIX → Uninstall for all users.</string>
+    <string name="auth_shield_cd">SENTRIX Shield</string>
+    <string name="auth_tagline_badge">INTELLIGENT EHS MANAGEMENT</string>
+    <string name="auth_subtitle_universal">Zero-Harm Site Safety &amp; Team Operations</string>
+    <string name="auth_continue_with_google">Continue with Google</string>
+    <string name="auth_signing_in">Signing in…</string>
+    <string name="auth_google_footer_hint">Sign in with your Google account to access your site workspace.</string>
+    <string name="ehs_contacts_title">EHS Team Contacts</string>
+    <string name="ehs_contacts_subtitle">Synced site team directory with WhatsApp, Call &amp; Phonebook Save</string>
+    <string name="ehs_theme_studio_title">EHS Color Themes</string>
+    <string name="ehs_shift_alarms_title">EHS Shift Alarms &amp; Alerts</string>
+    <string name="iclean_docs_title">ICLEAN EHS DOCUMENTS</string>
+    <string name="iclean_docs_subtitle">Live Team Document Hub · PDF, Excel, Images &amp; DOCX</string>
+    <string name="iclean_docs_share_cta">Share Document</string>
+    <string name="iclean_docs_sidebar_badge">TEAM</string>
+    <string name="daily_ppe_check_chip">Daily PPE Check</string>
+    <string name="daily_ppe_ready_chip">PPE Ready ✓</string>
+</resources>

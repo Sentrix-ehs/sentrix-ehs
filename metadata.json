@@ -1,0 +1,6 @@
+{
+  "name": "SENTRIX",
+  "description": "SENTRIX Intelligent EHS Management — standalone Android field safety platform with live analytics, AI photo analysis & report drafts, observations, permits, daily manpower, near miss/CAPA, first aid, TPI/PPE certificates, safety library, and TATA QR CODES.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

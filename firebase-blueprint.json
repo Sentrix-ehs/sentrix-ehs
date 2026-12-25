@@ -1,0 +1,1058 @@
+{
+  "entities": {
+    "Workspace": {
+      "title": "Workspace",
+      "description": "An organization/site workspace managed by a Superuser / EHS Manager with an invite code for field team onboarding.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "description": "Firebase UID of the Superuser who created the workspace." },
+        "companyName": { "type": "string", "description": "Company or organization name." },
+        "siteName": { "type": "string", "description": "Project or plant site name." },
+        "siteLocation": { "type": "string", "description": "Geographic or site address." },
+        "logoBase64": { "type": "string", "description": "Optional compressed company logo encoded as Base64." },
+        "inviteCode": { "type": "string", "description": "Active uppercase alphanumeric Site Invite Code." },
+        "openingManDays": { "type": "integer", "description": "Opening cumulative man-days baseline." },
+        "openingManHours": { "type": "number", "description": "Opening cumulative man-hours baseline." },
+        "openingWorkingDays": { "type": "integer", "description": "Opening cumulative working days baseline." },
+        "companyDisplayName": { "type": "string", "description": "Optional display override for daily operational exports." },
+        "autoApproveInviteJoins": { "type": "boolean", "description": "When true, field officers joining via Site Invite Code enter immediately as APPROVED OFFICER." },
+        "pcPortalUrl": { "type": "string", "description": "Optional HTTPS URL of the live Sentinel Safe PC Web Portal configured by the Super Admin." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["ownerUid", "companyName", "siteName", "siteLocation", "inviteCode", "createdAt", "updatedAt"]
+    },
+    "WorkspaceMember": {
+      "title": "WorkspaceMember",
+      "description": "A user membership entry under a workspace with role and approval status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase UID of the member." },
+        "workspaceId": { "type": "string", "description": "Parent workspace document ID." },
+        "email": { "type": "string", "description": "Member Google email address." },
+        "displayName": { "type": "string", "description": "Member display name." },
+        "role": { "type": "string", "enum": ["SUPERUSER", "MANAGER", "OFFICER", "FIRST_AIDER"], "description": "Assigned RBAC role." },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REVOKED"], "description": "Approval lifecycle status." },
+        "approvedByUid": { "type": "string", "description": "UID of approving manager, or empty string if pending." },
+        "profilePhotoBase64": { "type": "string", "description": "Compressed profile selfie/photo Base64 JPEG required before entering workspace." },
+        "designation": { "type": "string", "description": "Self-entered teammate designation or job title." },
+        "phoneNumber": { "type": "string", "description": "Self-entered or verified teammate mobile number." },
+        "department": { "type": "string", "description": "Self-entered department or company name." },
+        "employeeId": { "type": "string", "description": "Self-entered employee identifier." },
+        "requestedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["uid", "workspaceId", "email", "displayName", "role", "status", "approvedByUid", "requestedAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Self-entered teammate identity details captured on first login and mirrored into workspace membership records.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "fullName": { "type": "string" },
+        "designation": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "department": { "type": "string" },
+        "employeeId": { "type": "string" },
+        "email": { "type": "string" },
+        "profileCompleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "designation", "phoneNumber", "department", "employeeId", "email", "profileCompleted", "createdAt", "updatedAt"]
+    },
+    "ManagerAccessRequest": {
+      "title": "ManagerAccessRequest",
+      "description": "Request from a non-owner user to obtain Super-Admin approval to create a new Manager site workspace, valid for 24 hours while pending.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "displayName": { "type": "string" },
+        "companyName": { "type": "string" },
+        "siteName": { "type": "string" },
+        "siteLocation": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "DECLINED"] },
+        "reviewedByEmail": { "type": "string" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "companyName", "siteName", "siteLocation", "reason", "status", "reviewedByEmail", "createdAt", "updatedAt"]
+    },
+    "WorkspaceNotification": {
+      "title": "WorkspaceNotification",
+      "description": "Workspace-wide activity notification broadcast whenever any member uploads or updates a record in any EHS module.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "actorName": { "type": "string" },
+        "moduleKey": { "type": "string", "enum": ["OBSERVATION", "GOOD_PRACTICE", "TBT", "PERMIT", "CHECKLIST", "DAILY_MANPOWER", "DAILY_PERMIT", "KY", "NEAR_MISS", "CAPA", "FIRST_AID", "CERTIFICATE", "SAFETY_LIBRARY", "ORG_CHART", "SITE_REFERENCE", "ICLEAN_DOCS", "WORKSPACE"] },
+        "actionType": { "type": "string", "enum": ["UPLOADED", "UPDATED", "STATUS_CHANGED"] },
+        "recordId": { "type": "string" },
+        "recordTitle": { "type": "string" },
+        "summaryText": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "actorUid", "actorName", "moduleKey", "actionType", "recordId", "recordTitle", "summaryText", "createdAt"]
+    },
+    "TataQrCode": {
+      "title": "TataQrCode",
+      "description": "Workspace-synced TATA Microsoft Forms QR code / direct Chrome link entry editable by all approved site teammates.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "submittedByName": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "category": { "type": "string" },
+        "sourceType": { "type": "string", "enum": ["LINK", "QR_SCAN", "QR_IMAGE"] },
+        "qrImageBase64": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "userId", "submittedByName", "sortOrder", "title", "url", "category", "sourceType", "createdAt", "updatedAt"]
+    },
+    "WorkspaceInvite": {
+      "title": "WorkspaceInvite",
+      "description": "Non-sensitive single-document lookup mapping an uppercase Site Invite Code to a workspace.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "description": "Target workspace ID." },
+        "ownerUid": { "type": "string", "description": "UID of manager who generated the invite." },
+        "companyName": { "type": "string", "description": "Display company name shown on join preview." },
+        "siteName": { "type": "string", "description": "Display site name shown on join preview." },
+        "active": { "type": "boolean", "description": "Whether this invite code is currently accepting requests." },
+        "autoApprove": { "type": "boolean", "description": "Whether users joining with this invite code are immediately auto-approved as Safety Officers." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "ownerUid", "companyName", "siteName", "active", "createdAt", "updatedAt"]
+    },
+    "UserMembership": {
+      "title": "UserMembership",
+      "description": "Per-user pointer recording their active or pending workspace ID for fast app startup.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "workspaceId": { "type": "string" },
+        "role": { "type": "string", "enum": ["SUPERUSER", "MANAGER", "OFFICER", "FIRST_AIDER"] },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REVOKED"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "workspaceId", "role", "status", "updatedAt"]
+    },
+    "EhsObservation": {
+      "title": "EhsObservation",
+      "description": "An EHS Unsafe Act or Unsafe Condition observation synced to the Manager workspace.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "submittedByName": { "type": "string" },
+        "serialNumber": { "type": "integer" },
+        "observationDate": { "type": "string" },
+        "observationType": { "type": "string", "enum": ["UNSAFE_ACT", "UNSAFE_CONDITION"] },
+        "openPhotoIds": { "type": "array" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "areaLocation": { "type": "string" },
+        "subcontractorName": { "type": "string" },
+        "responsiblePerson": { "type": "string" },
+        "correctiveMeasure": { "type": "string" },
+        "closingPhotoIds": { "type": "array" },
+        "complianceDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "WORK_IN_PROGRESS", "CLOSED"] },
+        "reportedBy": { "type": "string" },
+        "remarks": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "serialNumber", "observationDate", "observationType", "openPhotoIds",
+        "description", "category", "areaLocation", "subcontractorName", "responsiblePerson",
+        "correctiveMeasure", "closingPhotoIds", "complianceDate", "status", "reportedBy",
+        "remarks", "createdAt", "updatedAt"
+      ]
+    },
+    "GoodPractice": {
+      "title": "GoodPractice",
+      "description": "A positive safety good practice synced to the Manager workspace.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "submittedByName": { "type": "string" },
+        "serialNumber": { "type": "integer" },
+        "practiceDate": { "type": "string" },
+        "description": { "type": "string" },
+        "photoIds": { "type": "array" },
+        "observedBy": { "type": "string" },
+        "remarks": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "serialNumber", "practiceDate", "description", "photoIds", "observedBy", "remarks", "createdAt", "updatedAt"]
+    },
+    "EhsPhoto": {
+      "title": "EhsPhoto",
+      "description": "Compressed JPEG photograph shared across observations, good practices, permits, and First Aid before/after records.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "parentCollection": {
+          "type": "string",
+          "enum": ["observations", "goodPractices", "tbtRecords", "permitRecords", "checklistRecords", "firstAidRecords"]
+        },
+        "parentId": { "type": "string" },
+        "kind": {
+          "type": "string",
+          "enum": ["OPEN", "CLOSING", "GOOD_PRACTICE", "PERMIT_PHOTO", "FIRST_AID_BEFORE", "FIRST_AID_AFTER"]
+        },
+        "mimeType": { "type": "string" },
+        "width": { "type": "integer" },
+        "height": { "type": "integer" },
+        "dataBase64": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "parentCollection", "parentId", "kind", "mimeType", "width", "height", "dataBase64", "createdAt"]
+    },
+    "TbtOrChecklistRecord": {
+      "title": "TbtOrChecklistRecord",
+      "description": "Toolbox Talk or Safety Checklist record synced to the Manager workspace.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "submittedByName": { "type": "string" },
+        "serialNumber": { "type": "integer" },
+        "customSerial": { "type": "string" },
+        "date": { "type": "string" },
+        "description": { "type": "string" },
+        "location": { "type": "string" },
+        "photoIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "userId", "submittedByName", "serialNumber", "customSerial", "date", "description", "location", "photoIds", "createdAt", "updatedAt"]
+    },
+    "PermitRecord": {
+      "title": "PermitRecord",
+      "description": "Work Permit record synced to the Manager workspace.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "submittedByName": { "type": "string" },
+        "serialNumber": { "type": "integer" },
+        "customSerial": { "type": "string" },
+        "permitRequester": { "type": "string" },
+        "permitIssued": { "type": "string" },
+        "verifiedByEhs": { "type": "string" },
+        "location": { "type": "string" },
+        "date": { "type": "string" },
+        "photoIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "userId", "submittedByName", "serialNumber", "customSerial", "permitRequester", "permitIssued", "verifiedByEhs", "location", "date", "photoIds", "createdAt", "updatedAt"]
+    },
+    "KyRecord": {
+      "title": "KyRecord",
+      "description": "K.Y. / Pre-Work Hazard Assessment Sheet synced to the Manager workspace.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "submittedByName": { "type": "string" },
+        "serialNumber": { "type": "integer" },
+        "customSerial": { "type": "string" },
+        "date": { "type": "string" },
+        "project": { "type": "string" },
+        "workActivity": { "type": "string" },
+        "location": { "type": "string" },
+        "companyTeam": { "type": "string" },
+        "workerCount": { "type": "string" },
+        "supervisor": { "type": "string" },
+        "permitNo": { "type": "string" },
+        "contentJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "userId", "submittedByName", "serialNumber", "customSerial", "date", "project", "workActivity", "location", "companyTeam", "workerCount", "supervisor", "permitNo", "contentJson", "createdAt", "updatedAt"]
+    },
+    "DailyManpowerLog": {
+      "title": "DailyManpowerLog",
+      "description": "Daily Manpower & Man-Hours entry with deterministic {workspaceId}_{dateIso} ID and server-enforced 24-hour edit lock.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "submittedByName": { "type": "string" },
+        "dateIso": { "type": "string" },
+        "dayStaff": { "type": "integer" },
+        "dayWorkers": { "type": "integer" },
+        "dayWorkingHours": { "type": "number" },
+        "dayManHours": { "type": "number" },
+        "nightStaff": { "type": "integer" },
+        "nightWorkers": { "type": "integer" },
+        "nightWorkingHours": { "type": "number" },
+        "nightManHours": { "type": "number" },
+        "manDaysPerDay": { "type": "integer" },
+        "workingHoursPerDay": { "type": "number" },
+        "totalManHoursPerDay": { "type": "number" },
+        "remarks": { "type": "string" },
+        "lastEditedByUid": { "type": "string" },
+        "lastEditedByName": { "type": "string" },
+        "lastEditReason": { "type": "string" },
+        "editHistoryJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "workspaceId", "userId", "submittedByName", "dateIso",
+        "dayStaff", "dayWorkers", "dayWorkingHours", "dayManHours",
+        "nightStaff", "nightWorkers", "nightWorkingHours", "nightManHours",
+        "manDaysPerDay", "workingHoursPerDay", "totalManHoursPerDay",
+        "remarks", "createdAt", "updatedAt",
+        "lastEditedByUid", "lastEditedByName", "lastEditReason", "editHistoryJson"
+      ]
+    },
+    "DailyPermitLog": {
+      "title": "DailyPermitLog",
+      "description": "Daily Work Permit Summary entry with deterministic {workspaceId}_{dateIso} ID and server-enforced 24-hour edit lock.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "submittedByName": { "type": "string" },
+        "serialNumber": { "type": "integer" },
+        "customSerial": { "type": "string" },
+        "dateIso": { "type": "string" },
+        "dayHotWork": { "type": "integer" },
+        "dayGeneralCold": { "type": "integer" },
+        "dayLifting": { "type": "integer" },
+        "dayHeight": { "type": "integer" },
+        "dayOtherPermits": { "type": "integer" },
+        "totalDayPermits": { "type": "integer" },
+        "nightHotWork": { "type": "integer" },
+        "nightGeneralCold": { "type": "integer" },
+        "nightLifting": { "type": "integer" },
+        "nightHeight": { "type": "integer" },
+        "nightOtherPermits": { "type": "integer" },
+        "totalNightPermits": { "type": "integer" },
+        "grandTotal": { "type": "integer" },
+        "remarks": { "type": "string" },
+        "lastEditedByUid": { "type": "string" },
+        "lastEditedByName": { "type": "string" },
+        "lastEditReason": { "type": "string" },
+        "editHistoryJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "workspaceId", "userId", "submittedByName", "serialNumber", "customSerial", "dateIso",
+        "dayHotWork", "dayGeneralCold", "dayLifting", "dayHeight", "dayOtherPermits", "totalDayPermits",
+        "nightHotWork", "nightGeneralCold", "nightLifting", "nightHeight", "nightOtherPermits", "totalNightPermits",
+        "grandTotal", "remarks", "createdAt", "updatedAt",
+        "lastEditedByUid", "lastEditedByName", "lastEditReason", "editHistoryJson"
+      ]
+    },
+    "NearMissRecord": {
+      "title": "NearMissRecord",
+      "description": "Manual Near Miss investigation report synced to the Manager workspace.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "submittedByName": { "type": "string" },
+        "serialNumber": { "type": "integer" },
+        "customSerial": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "title": { "type": "string" },
+        "location": { "type": "string" },
+        "department": { "type": "string" },
+        "reportedBy": { "type": "string" },
+        "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "status": { "type": "string", "enum": ["open", "in_progress", "closed"] },
+        "description": { "type": "string" },
+        "detailsJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "userId", "submittedByName", "serialNumber", "customSerial", "date", "time", "title", "location", "department", "reportedBy", "severity", "status", "description", "detailsJson", "createdAt", "updatedAt"]
+    },
+    "CapaRecord": {
+      "title": "CapaRecord",
+      "description": "Manual Corrective and Preventive Action (CAPA) record synced to the Manager workspace.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "submittedByName": { "type": "string" },
+        "serialNumber": { "type": "integer" },
+        "customSerial": { "type": "string" },
+        "linkedSourceType": { "type": "string" },
+        "linkedSourceId": { "type": "string" },
+        "linkedSourceSerial": { "type": "string" },
+        "title": { "type": "string" },
+        "dateRaised": { "type": "string" },
+        "location": { "type": "string" },
+        "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "status": { "type": "string", "enum": ["open", "in_progress", "closed"] },
+        "problemStatement": { "type": "string" },
+        "detailsJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "userId", "submittedByName", "serialNumber", "customSerial", "linkedSourceType", "linkedSourceId", "linkedSourceSerial", "title", "dateRaised", "location", "severity", "status", "problemStatement", "detailsJson", "createdAt", "updatedAt"]
+    },
+    "FirstAidRecord": {
+      "title": "FirstAidRecord",
+      "description": "First Aid case record with Before & After First Aid photos synced to the Manager workspace.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "submittedByName": { "type": "string" },
+        "serialNumber": { "type": "integer" },
+        "customSerial": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "location": { "type": "string" },
+        "injuredPersonName": { "type": "string" },
+        "companyTeam": { "type": "string" },
+        "workerRole": { "type": "string" },
+        "injuryType": { "type": "string" },
+        "bodyPart": { "type": "string" },
+        "incidentDescription": { "type": "string" },
+        "treatmentGiven": { "type": "string" },
+        "firstAiderName": { "type": "string" },
+        "referralOutcome": { "type": "string", "enum": ["on_site", "clinic", "hospital"] },
+        "returnToWorkStatus": { "type": "string" },
+        "followUpNotes": { "type": "string" },
+        "beforePhotoIds": { "type": "array" },
+        "afterPhotoIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "userId", "submittedByName", "serialNumber", "customSerial", "date", "time", "location", "injuredPersonName", "companyTeam", "workerRole", "injuryType", "bodyPart", "incidentDescription", "treatmentGiven", "firstAiderName", "referralOutcome", "returnToWorkStatus", "followUpNotes", "beforePhotoIds", "afterPhotoIds", "createdAt", "updatedAt"]
+    },
+    "CertificateDocument": {
+      "title": "CertificateDocument",
+      "description": "TPI or PPE certificate metadata record linked to chunked Base64 file payloads.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "uploadedBy": { "type": "string" },
+        "moduleType": { "type": "string", "enum": ["TPI", "PPE"] },
+        "categoryId": { "type": "string" },
+        "categoryName": { "type": "string" },
+        "documentName": { "type": "string" },
+        "contractorName": { "type": "string" },
+        "documentType": { "type": "string", "enum": ["PDF", "IMAGE"] },
+        "mimeType": { "type": "string" },
+        "fileExtension": { "type": "string" },
+        "fileSizeBytes": { "type": "integer" },
+        "chunkCount": { "type": "integer" },
+        "fileRevisionId": { "type": "string" },
+        "uploadDateIso": { "type": "string" },
+        "expiryDateIso": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "workspaceId", "userId", "uploadedBy", "moduleType", "categoryId", "categoryName",
+        "documentName", "contractorName", "documentType", "mimeType", "fileExtension",
+        "fileSizeBytes", "chunkCount", "fileRevisionId", "uploadDateIso", "expiryDateIso",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "CertificateFileChunk": {
+      "title": "CertificateFileChunk",
+      "description": "Chunked Base64 PDF/JPG/PNG payload for a TPI or PPE certificate.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "certificateId": { "type": "string" },
+        "fileRevisionId": { "type": "string" },
+        "chunkIndex": { "type": "integer" },
+        "totalChunks": { "type": "integer" },
+        "dataBase64": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "userId", "certificateId", "fileRevisionId", "chunkIndex", "totalChunks", "dataBase64", "createdAt"]
+    },
+    "SiteProfile": {
+      "title": "SiteProfile",
+      "description": "Legacy personal site profile retained for backwards compatibility.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "companyName": { "type": "string" },
+        "siteName": { "type": "string" },
+        "siteLocation": { "type": "string" },
+        "logoBase64": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "companyName", "siteName", "siteLocation", "createdAt", "updatedAt"]
+    },
+    "SafetyLibraryItem": {
+      "title": "SafetyLibraryItem",
+      "description": "Workspace-scoped Safety Awareness Library record managed by Workspace Owner and Safety Managers.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdByName": { "type": "string" },
+        "overrideBundledId": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "contentType": { "type": "string", "enum": ["POSTER", "INFOGRAPHIC", "TBT", "CHECKLIST", "DEFINITION", "INSTRUCTION", "DOCUMENT_PDF"] },
+        "originType": { "type": "string", "enum": ["EXTRACTED", "PROPOSED", "ADMIN"] },
+        "languageSupport": { "type": "string", "enum": ["EN", "HI", "BILINGUAL"] },
+        "workActivity": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "titleHi": { "type": "string" },
+        "shortDescriptionEn": { "type": "string" },
+        "shortDescriptionHi": { "type": "string" },
+        "safetyMessageEn": { "type": "string" },
+        "safetyMessageHi": { "type": "string" },
+        "sourceDocument": { "type": "string" },
+        "sourcePages": { "type": "string" },
+        "verificationNote": { "type": "string" },
+        "detailsJson": { "type": "string" },
+        "attachmentType": { "type": "string", "enum": ["NONE", "PDF", "IMAGE"] },
+        "attachmentFileName": { "type": "string" },
+        "attachmentMimeType": { "type": "string" },
+        "attachmentSizeBytes": { "type": "integer" },
+        "attachmentChunkCount": { "type": "integer" },
+        "attachmentRevisionId": { "type": "string" },
+        "archived": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "workspaceId", "userId", "createdByName", "overrideBundledId", "categoryId", "contentType",
+        "originType", "languageSupport", "workActivity", "titleEn", "titleHi",
+        "shortDescriptionEn", "shortDescriptionHi", "safetyMessageEn", "safetyMessageHi",
+        "sourceDocument", "sourcePages", "verificationNote", "detailsJson",
+        "attachmentType", "attachmentFileName", "attachmentMimeType", "attachmentSizeBytes",
+        "attachmentChunkCount", "attachmentRevisionId", "archived", "createdAt", "updatedAt"
+      ]
+    },
+    "SafetyLibraryFileChunk": {
+      "title": "SafetyLibraryFileChunk",
+      "description": "Chunked Base64 PDF or poster image asset belonging to a SafetyLibraryItem.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "libraryItemId": { "type": "string" },
+        "fileRevisionId": { "type": "string" },
+        "chunkIndex": { "type": "integer" },
+        "totalChunks": { "type": "integer" },
+        "dataBase64": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "userId", "libraryItemId", "fileRevisionId", "chunkIndex", "totalChunks", "dataBase64", "createdAt"]
+    },
+    "WorkspacePreApproval": {
+      "title": "WorkspacePreApproval",
+      "description": "Zoho-style pre-approved Google email roster entry enabling instant zero-wait entry with a pre-assigned role.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "assignedRole": { "type": "string", "enum": ["OFFICER", "FIRST_AIDER", "MANAGER"] },
+        "active": { "type": "boolean" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "email", "displayName", "assignedRole", "active", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "OrgChartNode": {
+      "title": "OrgChartNode",
+      "description": "Site Organization Chart member node with reporting hierarchy, phone book contact details, and optional auto-approve toggle.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "designation": { "type": "string" },
+        "department": { "type": "string" },
+        "parentNodeId": { "type": "string" },
+        "tierLevel": { "type": "integer" },
+        "sortOrder": { "type": "integer" },
+        "phoneNumber": { "type": "string" },
+        "whatsappNumber": { "type": "string" },
+        "email": { "type": "string" },
+        "siteZone": { "type": "string" },
+        "isEmergencyResponder": { "type": "boolean" },
+        "autoApproveLogin": { "type": "boolean" },
+        "autoApproveRole": { "type": "string", "enum": ["OFFICER", "FIRST_AIDER", "MANAGER"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "workspaceId", "userId", "fullName", "designation", "department", "parentNodeId",
+        "tierLevel", "sortOrder", "phoneNumber", "whatsappNumber", "email", "siteZone",
+        "isEmergencyResponder", "autoApproveLogin", "autoApproveRole", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "SiteReferenceDocument": {
+      "title": "SiteReferenceDocument",
+      "description": "Manager-uploaded HIRA, JSA, or WMS reference PDF metadata readable by all approved site members.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "uploadedBy": { "type": "string" },
+        "category": { "type": "string", "enum": ["HIRA", "JSA", "WMS"] },
+        "title": { "type": "string" },
+        "documentNumber": { "type": "string" },
+        "revisionNumber": { "type": "string" },
+        "activityOrArea": { "type": "string" },
+        "effectiveDateIso": { "type": "string" },
+        "notes": { "type": "string" },
+        "fileName": { "type": "string" },
+        "mimeType": { "type": "string", "enum": ["application/pdf"] },
+        "fileSizeBytes": { "type": "integer" },
+        "chunkCount": { "type": "integer" },
+        "fileRevisionId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "workspaceId", "userId", "uploadedBy", "category", "title", "documentNumber",
+        "revisionNumber", "activityOrArea", "effectiveDateIso", "notes", "fileName",
+        "mimeType", "fileSizeBytes", "chunkCount", "fileRevisionId", "createdAt", "updatedAt"
+      ]
+    },
+    "SiteReferenceFileChunk": {
+      "title": "SiteReferenceFileChunk",
+      "description": "Chunked Base64 PDF payload for a SiteReferenceDocument (HIRA / JSA / WMS).",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "documentId": { "type": "string" },
+        "fileRevisionId": { "type": "string" },
+        "chunkIndex": { "type": "integer" },
+        "totalChunks": { "type": "integer" },
+        "dataBase64": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "userId", "documentId", "fileRevisionId", "chunkIndex", "totalChunks", "dataBase64", "createdAt"]
+    },
+    "PlatformAdmin": {
+      "title": "PlatformAdmin",
+      "description": "Global Platform Super Admin registry document controlling company onboarding and platform-level administration without implicit tenant EHS access.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "active": { "type": "boolean" },
+        "grantedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "active", "createdAt", "updatedAt"]
+    },
+    "CompanyProfile": {
+      "title": "CompanyProfile",
+      "description": "Root tenant document for a registered company in the multi-company Sentinel Safe SaaS architecture.",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string" },
+        "companyName": { "type": "string" },
+        "displayName": { "type": "string" },
+        "industry": { "type": "string" },
+        "logoStoragePath": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED", "ARCHIVED"] },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["companyId", "companyName", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "CompanyAdmin": {
+      "title": "CompanyAdmin",
+      "description": "Company-level administrative or viewer assignment. COMPANY_ADMIN can only be assigned by Platform Super Admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "companyId": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["COMPANY_ADMIN", "VIEWER"] },
+        "status": { "type": "string", "enum": ["APPROVED", "REVOKED"] },
+        "assignedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "companyId", "email", "displayName", "role", "status", "assignedByUid", "createdAt", "updatedAt"]
+    },
+    "CompanySite": {
+      "title": "CompanySite",
+      "description": "Site-level operational boundary under a company tenant.",
+      "type": "object",
+      "properties": {
+        "siteId": { "type": "string" },
+        "companyId": { "type": "string" },
+        "siteName": { "type": "string" },
+        "siteLocation": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "ARCHIVED"] },
+        "legacyWorkspaceId": { "type": "string" },
+        "openingManDays": { "type": "integer" },
+        "openingManHours": { "type": "number" },
+        "openingWorkingDays": { "type": "integer" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteId", "companyId", "siteName", "siteLocation", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "SiteMember": {
+      "title": "SiteMember",
+      "description": "Site-level user assignment supporting EHS_MANAGER, SAFETY_OFFICER (with preserved FIRST_AIDER capability flags), and VIEWER.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "companyId": { "type": "string" },
+        "siteId": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["EHS_MANAGER", "SAFETY_OFFICER", "VIEWER"] },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REVOKED"] },
+        "capabilities": { "type": "array" },
+        "canLogFirstAid": { "type": "boolean" },
+        "legacyRole": { "type": "string" },
+        "approvedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "companyId", "siteId", "email", "displayName", "role", "status", "approvedByUid", "createdAt", "updatedAt"]
+    },
+    "CompanyInvite": {
+      "title": "CompanyInvite",
+      "description": "High-entropy (16-64 chars), time-expiring, usage-bounded invite token scoped to a company, site, and non-admin role.",
+      "type": "object",
+      "properties": {
+        "token": { "type": "string" },
+        "companyId": { "type": "string" },
+        "siteId": { "type": "string" },
+        "assignedRole": { "type": "string", "enum": ["EHS_MANAGER", "SAFETY_OFFICER", "VIEWER"] },
+        "active": { "type": "boolean" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "maxUses": { "type": "integer" },
+        "usedCount": { "type": "integer" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["token", "companyId", "siteId", "assignedRole", "active", "expiresAt", "maxUses", "usedCount", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "CompanyPreApproval": {
+      "title": "CompanyPreApproval",
+      "description": "Verified-email pre-approval entry scoped to a company, site, and non-admin role.",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string" },
+        "siteId": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "assignedRole": { "type": "string", "enum": ["EHS_MANAGER", "SAFETY_OFFICER", "VIEWER"] },
+        "active": { "type": "boolean" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["companyId", "siteId", "email", "displayName", "assignedRole", "active", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Append-only immutable audit log entry recording create, edit, approve, reject, soft-delete, restore, and role-change actions with actor UID, timestamp, previous values, and reason.",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string" },
+        "siteId": { "type": "string" },
+        "entityType": { "type": "string" },
+        "recordId": { "type": "string" },
+        "action": { "type": "string", "enum": ["CREATE", "EDIT", "APPROVE", "REJECT", "SOFT_DELETE", "RESTORE", "ROLE_CHANGE", "MEMBERSHIP_UPDATE", "OVERRIDE_24H", "EXPORT"] },
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "actorRole": { "type": "string", "enum": ["PLATFORM_SUPER_ADMIN", "COMPANY_ADMIN", "EHS_MANAGER", "SAFETY_OFFICER", "VIEWER"] },
+        "previousValuesJson": { "type": "string" },
+        "updatedValuesJson": { "type": "string" },
+        "reason": { "type": "string" },
+        "clientSource": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["companyId", "siteId", "entityType", "recordId", "action", "actorUid", "actorEmail", "actorRole", "previousValuesJson", "updatedValuesJson", "reason", "timestamp"]
+    },
+    "MultiCompanyEhsRecord": {
+      "title": "MultiCompanyEhsRecord",
+      "description": "Tenant-isolated EHS operational or reference document enforcing soft-delete-only retention (isDeleted, deletedAt, deletedBy, deletionReason, restoredAt, restoredBy, restoreReason).",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string" },
+        "siteId": { "type": "string" },
+        "userId": { "type": "string" },
+        "isDeleted": { "type": "boolean" },
+        "deletedAt": { "type": "string", "format": "date-time" },
+        "deletedBy": { "type": "string" },
+        "deletionReason": { "type": "string" },
+        "restoredAt": { "type": "string", "format": "date-time" },
+        "restoredBy": { "type": "string" },
+        "restoreReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["companyId", "siteId", "userId", "isDeleted", "createdAt", "updatedAt"]
+    },
+    "IcleanEhsDocument": {
+      "title": "IcleanEhsDocument",
+      "description": "Team-shared document in ICLEAN EHS DOCUMENTS hub supporting PDF, Excel, Images, and DOCX with custom categories and preset/custom tags. All approved workspace members can upload and read; Admins and uploader can rename/edit tags; Admins can delete.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "uploadedByName": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "notes": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "fileName": { "type": "string" },
+        "fileType": { "type": "string", "enum": ["PDF", "EXCEL", "IMAGE", "DOCX"] },
+        "fileExtension": { "type": "string", "enum": ["pdf", "xls", "xlsx", "jpg", "jpeg", "png", "webp", "docx"] },
+        "mimeType": { "type": "string" },
+        "fileSizeBytes": { "type": "integer" },
+        "chunkCount": { "type": "integer" },
+        "fileRevisionId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "userId", "uploadedByName", "title", "category", "notes", "fileName", "fileType", "fileExtension", "mimeType", "fileSizeBytes", "chunkCount", "fileRevisionId", "createdAt", "updatedAt"]
+    },
+    "IcleanEhsCategory": {
+      "title": "IcleanEhsCategory",
+      "description": "Custom workspace-shared category for ICLEAN EHS DOCUMENTS. Any approved teammate can create; Admins and creator can rename; Admins can delete.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdByName": { "type": "string" },
+        "name": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "userId", "createdByName", "name", "createdAt", "updatedAt"]
+    },
+    "IcleanEhsDocumentChunk": {
+      "title": "IcleanEhsDocumentChunk",
+      "description": "Ordered Base64 file chunk payload for an IcleanEhsDocument.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "documentId": { "type": "string" },
+        "fileRevisionId": { "type": "string" },
+        "chunkIndex": { "type": "integer" },
+        "totalChunks": { "type": "integer" },
+        "dataBase64": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "userId", "documentId", "fileRevisionId", "chunkIndex", "totalChunks", "dataBase64", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Organization/Site workspaces owned by a Superuser / Manager."
+    },
+    "/workspaces/{workspaceId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/WorkspaceMember" },
+      "description": "Per-workspace membership records with RBAC role and approval status."
+    },
+    "/workspaceInvites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/WorkspaceInvite" },
+      "description": "Single-document invite code lookup table for team join requests."
+    },
+    "/userMemberships/{uid}": {
+      "schema": { "$ref": "#/entities/UserMembership" },
+      "description": "Fast per-user pointer to their active or pending workspace."
+    },
+    "/observations/{observationId}": {
+      "schema": { "$ref": "#/entities/EhsObservation" },
+      "description": "Workspace-scoped EHS observations."
+    },
+    "/goodPractices/{practiceId}": {
+      "schema": { "$ref": "#/entities/GoodPractice" },
+      "description": "Workspace-scoped safety good practices."
+    },
+    "/ehsPhotos/{photoId}": {
+      "schema": { "$ref": "#/entities/EhsPhoto" },
+      "description": "Compressed JPEG photos for observations, good practices, permits, and First Aid before/after."
+    },
+    "/tbtRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/TbtOrChecklistRecord" },
+      "description": "Workspace-scoped Toolbox Talk records."
+    },
+    "/permitRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/PermitRecord" },
+      "description": "Workspace-scoped Work Permit records."
+    },
+    "/checklistRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/TbtOrChecklistRecord" },
+      "description": "Workspace-scoped Safety Checklist records."
+    },
+    "/kyRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/KyRecord" },
+      "description": "Workspace-scoped K.Y. Pre-Work Hazard Assessment Sheets."
+    },
+    "/dailyManpowerLogs/{logId}": {
+      "schema": { "$ref": "#/entities/DailyManpowerLog" },
+      "description": "Workspace-scoped Daily Manpower & Man-Hours logs with 24h edit lock."
+    },
+    "/dailyPermitLogs/{logId}": {
+      "schema": { "$ref": "#/entities/DailyPermitLog" },
+      "description": "Workspace-scoped Daily Work Permit Summary logs with 24h edit lock."
+    },
+    "/nearMissRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/NearMissRecord" },
+      "description": "Workspace-scoped Near Miss reports."
+    },
+    "/capaRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/CapaRecord" },
+      "description": "Workspace-scoped CAPA reports."
+    },
+    "/firstAidRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/FirstAidRecord" },
+      "description": "Workspace-scoped First Aid case records with Before & After photos."
+    },
+    "/certificateDocuments/{docId}": {
+      "schema": { "$ref": "#/entities/CertificateDocument" },
+      "description": "Workspace-scoped TPI and PPE certificates."
+    },
+    "/certificateFileChunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/CertificateFileChunk" },
+      "description": "Chunked Base64 file payloads for TPI and PPE certificates."
+    },
+    "/siteProfiles/{uid}": {
+      "schema": { "$ref": "#/entities/SiteProfile" },
+      "description": "Personal site profiles for backwards compatibility."
+    },
+    "/safetyLibraryItems/{itemId}": {
+      "schema": { "$ref": "#/entities/SafetyLibraryItem" },
+      "description": "Admin-managed Safety Awareness Library records and bundled overrides/archives."
+    },
+    "/safetyLibraryFileChunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/SafetyLibraryFileChunk" },
+      "description": "Chunked Base64 PDF and poster image payloads for Safety Awareness Library items."
+    },
+    "/managerAccessRequests/{uid}": {
+      "schema": { "$ref": "#/entities/ManagerAccessRequest" },
+      "description": "Super-Admin gated requests for permission to create a brand-new Manager site workspace."
+    },
+    "/workspaceNotifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/WorkspaceNotification" },
+      "description": "Workspace-wide real-time upload and update notifications visible to all approved members."
+    },
+    "/workspacePreApprovals/{emailKey}": {
+      "schema": { "$ref": "#/entities/WorkspacePreApproval" },
+      "description": "Pre-approved Google email roster enabling instant workspace onboarding with pre-assigned role."
+    },
+    "/orgChartNodes/{nodeId}": {
+      "schema": { "$ref": "#/entities/OrgChartNode" },
+      "description": "Site Organization Chart & Shared Contact Directory readable by all approved site members and editable by Managers/Superuser."
+    },
+    "/siteReferenceDocuments/{docId}": {
+      "schema": { "$ref": "#/entities/SiteReferenceDocument" },
+      "description": "Site-approved HIRA, JSA, and WMS reference PDFs uploaded by Managers/Superuser and viewable in-app by all approved staff."
+    },
+    "/siteReferenceFileChunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/SiteReferenceFileChunk" },
+      "description": "Ordered Base64 PDF chunks for HIRA, JSA, and WMS reference documents."
+    },
+    "/userProfiles/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Self-entered teammate profile details captured on first login."
+    },
+    "/icleanEhsDocuments/{docId}": {
+      "schema": { "$ref": "#/entities/IcleanEhsDocument" },
+      "description": "ICLEAN EHS DOCUMENTS team sharing hub (PDF, Excel, Images, DOCX). All logged-in workspace teammates can upload and view; Admins and uploader can rename; Admins can delete."
+    },
+    "/icleanEhsCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/IcleanEhsCategory" },
+      "description": "Custom workspace categories for ICLEAN EHS DOCUMENTS. All teammates can add; Admins and creator can rename."
+    },
+    "/icleanEhsDocumentChunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/IcleanEhsDocumentChunk" },
+      "description": "Ordered Base64 file chunks for ICLEAN EHS DOCUMENTS shared files."
+    },
+    "/tataQrCodes/{itemId}": {
+      "schema": { "$ref": "#/entities/TataQrCode" },
+      "description": "Workspace-synced TATA QR CODES and Microsoft Forms quick links (16 pre-loaded + team additions)."
+    },
+    "/platformAdmins/{uid}": {
+      "schema": { "$ref": "#/entities/PlatformAdmin" },
+      "description": "Global Platform Super Admin authority registry."
+    },
+    "/companies/{companyId}": {
+      "schema": { "$ref": "#/entities/CompanyProfile" },
+      "description": "Multi-company SaaS root tenant profiles."
+    },
+    "/companies/{companyId}/admins/{uid}": {
+      "schema": { "$ref": "#/entities/CompanyAdmin" },
+      "description": "Company-level admin (Platform Super Admin managed) and company-level viewer assignments."
+    },
+    "/companies/{companyId}/invites/{inviteToken}": {
+      "schema": { "$ref": "#/entities/CompanyInvite" },
+      "description": "High-entropy, expiring, usage-bounded company/site invite tokens."
+    },
+    "/companies/{companyId}/preApprovals/{emailKey}": {
+      "schema": { "$ref": "#/entities/CompanyPreApproval" },
+      "description": "Verified-email pre-approval roster scoped to company and site."
+    },
+    "/companies/{companyId}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/MultiCompanyEhsRecord" },
+      "description": "Company-level consolidated reports and export metadata with soft-delete retention."
+    },
+    "/companies/{companyId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Append-only immutable company-level audit trail."
+    },
+    "/companies/{companyId}/sites/{siteId}": {
+      "schema": { "$ref": "#/entities/CompanySite" },
+      "description": "Company-scoped operational sites."
+    },
+    "/companies/{companyId}/sites/{siteId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/SiteMember" },
+      "description": "Site-level EHS Manager, Safety Officer (with First-Aid capability metadata), and Viewer assignments."
+    },
+    "/companies/{companyId}/sites/{siteId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Append-only immutable site-level audit trail."
+    },
+    "/companies/{companyId}/sites/{siteId}/{collectionName}/{recordId}": {
+      "schema": { "$ref": "#/entities/MultiCompanyEhsRecord" },
+      "description": "Tenant- and site-isolated EHS operational & controlled-reference collections with soft-delete-only retention."
+    }
+  }
+}

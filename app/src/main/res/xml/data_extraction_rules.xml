@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   SENTRIX Data Extraction Rules (Android 12+ / API 31+).
+   Protects biometric lock settings, local databases, and local EHS documents from
+   unintended cloud backup or device-to-device transfer while preserving legitimate
+   user-initiated Excel/PDF exports and non-sensitive shift reminder preferences.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="." />
+        <exclude domain="sharedpref" path="sentinel_biometric_lock_prefs.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="." />
+        <exclude domain="sharedpref" path="sentinel_biometric_lock_prefs.xml" />
+    </device-transfer>
+</data-extraction-rules>

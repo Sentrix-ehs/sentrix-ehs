@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   SENTRIX Auto Backup rules (Android 6–11 / API <= 30).
+   Excludes sensitive security preferences, local SQLite databases, and cached EHS files
+   while preserving non-sensitive reminder preferences and user-initiated document exports.
+-->
+<full-backup-content>
+    <include domain="sharedpref" path="." />
+    <exclude domain="sharedpref" path="sentinel_biometric_lock_prefs.xml" />
+</full-backup-content>
